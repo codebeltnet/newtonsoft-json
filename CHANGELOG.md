@@ -7,6 +7,10 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Newtonsoft.Json, Cuemon.Extensions.AspNetCore.Newtonsoft.Json and Cuemon.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.
 
+## [11.0.1] - 2026-12-14
+
+This is a service update that focuses on package dependencies.
+
 ## [11.0.0] - 2026-11-12
 
 This is a major release that adds .NET 11 targets and removes dedicated .NET 9 targets, updates dependencies and test infrastructure, and changes documentation hosting and release automation.
