@@ -54,4 +54,8 @@ public class DynamicResolverExample
 }
 ```
 
-The `DynamicContractResolver` factory method accepts the resolver type to create (e.g., `DefaultContractResolver`, `CamelCasePropertyNamesContractResolver`) and one or more handler delegates that customize each property's JSON representation. Handlers are invoked for every property discovered during contract resolution, enabling per-property customization without creating custom resolver subclasses.
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="be7f720c37d59e9ee722fae2"><a href="~/run-actions/be7f720c37d59e9ee722fae2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/be7f720c37d59e9ee722fae2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
+The factory selects a camel-case resolver for `CamelCasePropertyNamesContractResolver` and a default resolver for other type arguments. It invokes the supplied handlers as it creates property contracts.

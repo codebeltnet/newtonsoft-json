@@ -4,11 +4,12 @@ example:
 - *content
 ---
 
-Flag enumerations represent combinations of independent boolean options (read, write, execute, delete), but JSON.NET serializes them as numeric values that aren't human-readable and don't reflect the semantic intent of multi-value flags. REST APIs and configuration systems need to represent flags as arrays or comma-separated strings that document which options are actually enabled. The `StringFlagsEnumConverter` handles this by detecting `[Flags]` attributes and serializing flag combinations as JSON arrays while keeping single flags as strings, producing readable, semantic output. You can customize the naming strategy (camelCase, PascalCase, etc.) by passing a `NamingStrategy` to the constructor. This example demonstrates how to use the `StringFlagsEnumConverter` with a flags enumeration:
+The `StringFlagsEnumConverter` serializes `[Flags]` enum values as JSON arrays of names, including when a single flag is set. This example constructs a converter with a camel-case naming strategy and serializes multiple permissions and a single permission:
 
 ```csharp
 using Codebelt.Extensions.Newtonsoft.Json.Converters;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using System;
 
 namespace MyApplication
@@ -35,7 +36,7 @@ namespace MyApplication
         {
             // Create settings with StringFlagsEnumConverter
             var settings = new JsonSerializerSettings();
-            settings.Converters.Add(new StringFlagsEnumConverter());
+            settings.Converters.Add(new StringFlagsEnumConverter(new CamelCaseNamingStrategy()));
 
             // Serialize multiple flags combined
             var config = new FileAccessConfig
@@ -64,12 +65,16 @@ namespace MyApplication
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="b2cffdedd622ac352f4bb7c7"><a href="~/run-actions/b2cffdedd622ac352f4bb7c7/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/b2cffdedd622ac352f4bb7c7/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 The converter produces the following JSON output:
 
 ```json
 {
-  "fileName": "document.txt",
-  "permissions": ["read", "write", "delete"]
+  "FileName": "document.txt",
+  "Permissions": ["read", "write", "delete"]
 }
 ```
 
@@ -77,9 +82,9 @@ For a single flag:
 
 ```json
 {
-  "fileName": "readonly.txt",
-  "permissions": "read"
+  "FileName": "readonly.txt",
+  "Permissions": ["read"]
 }
 ```
 
-The converter automatically detects `[Flags]` attributed enumerations and serializes combinations as JSON arrays, while non-flags enumerations and single flag values are serialized as string values.
+The converter is selected for enumerations marked with `[Flags]`; other enum types use the serializer's other available converters or default behavior.

@@ -28,8 +28,8 @@ class JsonWriterExtensionsExample
         jw.WriteValue("Alice");
         jw.WriteEndObject();
         
-        jw.WritePropertyName("metadata");
-        var metadataObject = new { version = "1.0", timestamp = DateTime.UtcNow };
+        jw.WritePropertyName("metadata", serializer);
+        var metadataObject = new { version = "1.0", timestamp = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
         jw.WriteObject(metadataObject, serializer);
         
         jw.WriteEndObject();
@@ -38,6 +38,10 @@ class JsonWriterExtensionsExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="1825da7ae80c2393668d6fbe"><a href="~/run-actions/1825da7ae80c2393668d6fbe/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1825da7ae80c2393668d6fbe/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WriteObject
@@ -71,7 +75,7 @@ class WriteObjectExample
         jw.WritePropertyName("metadata");
         
         // Call WriteObject extension to write a nested object
-        var metadataObject = new { version = "1.0", timestamp = DateTime.UtcNow };
+        var metadataObject = new { version = "1.0", timestamp = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
         jw.WriteObject(metadataObject, serializer);
         
         jw.WriteEndObject();
@@ -81,19 +85,24 @@ class WriteObjectExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6f393410033776674eb5ff41"><a href="~/run-actions/6f393410033776674eb5ff41/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6f393410033776674eb5ff41/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WritePropertyName
 example:
 - *content
 ---
 
-Writing JSON property names with `JsonWriter.WritePropertyName` requires manual escaping and validation to handle special characters, quotes, and non-ASCII characters according to JSON specification. Applications building dynamic JSON documents with property names derived from user input, database columns, or external sources need a reliable way to write safely-escaped property names without worrying about RFC 7159 compliance. The `WritePropertyName` extension method wraps the base writer method with validation and escaping, ensuring property names are always written in valid JSON format regardless of their source. This is particularly important for applications that generate JSON with programmatically-determined property names. This example demonstrates writing property names with special characters:
+The `WritePropertyName` extension applies the serializer's naming strategy before writing a property name. Pass `escape: true` when the name needs escaping. This example applies a camel-case strategy:
 
 ```csharp
 using System;
 using System.IO;
 using Codebelt.Extensions.Newtonsoft.Json;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 namespace Examples;
 
@@ -103,9 +112,13 @@ class WritePropertyNameExample
     {
         using var sw = new StringWriter();
         using var jw = new JsonTextWriter(sw);
+        var serializer = JsonSerializer.Create(new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }
+        });
 
         jw.WriteStartObject();
-        jw.WritePropertyName("special:field");
+        jw.WritePropertyName("DisplayName", serializer, escape: true);
         jw.WriteValue("value");
         jw.WriteEndObject();
 
@@ -113,3 +126,7 @@ class WritePropertyNameExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="8b4a3d91d0d11a8f9f0dc1d0"><a href="~/run-actions/8b4a3d91d0d11a8f9f0dc1d0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8b4a3d91d0d11a8f9f0dc1d0/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

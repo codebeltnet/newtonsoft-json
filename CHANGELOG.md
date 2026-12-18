@@ -7,6 +7,33 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Newtonsoft.Json, Cuemon.Extensions.AspNetCore.Newtonsoft.Json and Cuemon.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.
 
+## [11.0.1] - 2026-12-18
+
+This is a patch release with fixes only for package consumers: it updates package dependencies and moves the documentation image to the shared framework-view builder, while its additions are repository tooling for DocFX run actions and split CI and release workflows that do not change any public API.
+
+### Added
+
+- Added runnable `csrun` run actions for 58 DocFX examples through `.docfx/BuildRunActions.ps1`, `.docfx/run-actions.manifest.json`, `.docfx/run-actions.settings.json` and `.docfx/templates/modern/public`, with tests in `.docfx/TestRunActions.ps1`,
+- Added DocFX framework-view image checks in `.docfx/TestDocfxImage.ps1`, including a browser layout test, and search-index checks in `.docfx/TestFrameworkSearch.ps1`,
+- Added GitHub Actions workflows `verify.yml`, `pr.yml`, `prerelease.yml`, `release.yml`, `deploy.yml` and `assurance.yml` for shared verification, pull requests, prereleases, releases, deployment and release assurance, with NuGet publication from `vX.Y.Z` tags through Trusted Publishing in the protected `nuget-org` environment,
+- Added `.github/scripts/resolve-docfx-completion.sh` and `.github/scripts/test-docfx-completion.sh` for resolving and testing DocFX completion.
+
+### Changed
+
+- Changed `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to build the documentation image with the shared `codebeltnet/docfx:2` builder, which renders net11.0, net10.0 and netstandard2.0 views, and to include the run-action template and assets,
+- Changed 24 DocFX type overwrite pages under `.docfx/api/types` to link each C# example to its run action,
+- Changed `Directory.Packages.props` to upgrade Codebelt.Coverlet.MTP from 11.0.0 to 11.1.0, Codebelt.Extensions.Xunit and Codebelt.Extensions.Xunit.App from 13.0.0 to 13.0.1, the eight Cuemon packages from 11.0.0 to 11.0.1, Microsoft.AspNetCore.Mvc.NewtonsoftJson from 10.0.15 to 10.0.16 for net10.0 and from 11.0.0 to 11.0.1 for net11.0, Microsoft.NET.Test.Sdk from 18.12.0 to 18.13.0, SonarAnalyzer.CSharp from 10.36.0.15337 to 10.38.0.16364, xunit.runner.visualstudio from 4.0.1 to 4.0.2, and xunit.v3 and xunit.v3.runner.console from 4.0.3 to 4.0.4,
+- Changed the `service-update.yml` and `trigger-downstream.yml` workflows to use kebab-case inputs, run only on `main` and run on `ubuntu-26.04`, with dispatch sending the legacy keys beside the canonical ones during migration,
+- Changed `.github/scripts/bump-nuget.py` to reject service updates that do not name a stable MAJOR.MINOR.PATCH version,
+- Changed the `scorecard.yml` workflow to pin the scorecard action to v2.6.0 and run on `ubuntu-26.04` with least-privilege permissions,
+- Changed the package release notes of four packages to record the 11.0.1 dependency upgrades,
+- Changed `.github/CONTRIBUTING.md`, `AGENTS.md` and the README badge to describe the split workflows, the release flow and the DocFX run-action rules.
+
+### Removed
+
+- Removed `.github/workflows/ci-pipeline.yml`, replaced by the split verification and release workflows,
+- Removed `.docfx/Dockerfile.docfx` and `.docfx/nginx.conf`, replaced by the shared DocFX builder image.
+
 ## [11.0.0] - 2026-11-12
 
 This is a major release that adds .NET 11 targets and removes dedicated .NET 9 targets, updates dependencies and test infrastructure, and changes documentation hosting and release automation.
@@ -413,6 +440,7 @@ This major release is first and foremost focused on ironing out any wrinkles tha
 - JsonReaderResultExtensions class from the Codebelt.Extensions.Newtonsoft.Json namespace
 - JsonReaderParser class from the Codebelt.Extensions.Newtonsoft.Json namespace
 
+[11.0.1]: https://github.com/codebeltnet/newtonsoft-json/compare/v11.0.0...v11.0.1
 [11.0.0]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.9...v11.0.0
 [10.1.9]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.8...v10.1.9
 [10.1.8]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.7...v10.1.8

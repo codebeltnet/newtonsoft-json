@@ -13,10 +13,7 @@
       ],
       "dest": "api",
       "memberLayout": "separatePages",
-      "filter": "filterConfig.yml",
-      "properties": {
-        "TargetFramework": "net10.0"
-      }
+      "filter": "filterConfig.yml"
     }
   ],
   "build": {
@@ -45,6 +42,11 @@
         "files": [
           "images/**"
         ]
+      },
+      {
+        "files": [
+          "run-actions/**"
+        ]
       }
     ],
     "globalMetadata": {
@@ -67,6 +69,7 @@
     "template": [
       "default",
       "modern",
+      "templates/modern",
       "templates/ms-style"
     ],
     "overwrite": [

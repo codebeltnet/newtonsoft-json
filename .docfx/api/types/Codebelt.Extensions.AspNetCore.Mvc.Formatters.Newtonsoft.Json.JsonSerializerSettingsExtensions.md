@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-API frameworks often define JSON serialization settings in configuration classes but need to propagate those settings to multiple target instances—formatters, exception handlers, response processors—without duplicating configuration logic. Direct property assignment is error-prone and doesn't scale when you have dozens of settings to copy. The `Use<T>` extension method solves this by copying all serialization properties from a configured source type to a target instance, enabling consistent behavior across your entire request/response pipeline. This example demonstrates how to use the `Use<T>` method to apply custom JSON serializer settings to an existing `JsonSerializerSettings` instance:
+`Use<T>` creates and optionally configures a settings object of type `T`, then copies its supported settings onto the target. This example uses a settings type that indents output and omits null values:
 
 ```csharp
 using System;
@@ -27,17 +27,20 @@ class JsonSerializerSettingsExtensionsExample
 {
     static void Main()
     {
-        var customSettings = new CustomSettings();
         var targetSettings = new JsonSerializerSettings();
         
         // Use the Use<T> method to copy settings from CustomSettings to target
         targetSettings.Use<CustomSettings>();
         
         Console.WriteLine($"Target settings formatting: {targetSettings.Formatting}");
-        Console.WriteLine($"Settings have been synchronized from CustomSettings");
+        Console.WriteLine(JsonConvert.SerializeObject(new { name = "Alice", note = (string)null }, targetSettings));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="a155302a79aec640f9ff7ca3"><a href="~/run-actions/a155302a79aec640f9ff7ca3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a155302a79aec640f9ff7ca3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions.Use
@@ -45,7 +48,7 @@ example:
 - *content
 ---
 
-ASP.NET Core MVC applications often need to share JSON serialization configuration across multiple components—input formatters, output formatters, exception handlers, and custom serialization points—to maintain consistency. Without a centralized way to propagate settings, developers duplicate configuration code or resort to static global settings that are difficult to test and override. The `Use<T>` extension method enables configuration inheritance by copying all serialization properties from a configured source settings instance to a target instance, supporting optional custom setup delegates that refine settings before application. This pattern simplifies building consistent serialization behavior across your API without duplication. This example demonstrates applying custom settings from a configuration class:
+`Use<T>` constructs a settings object of type `T`, applies the optional setup delegate, and copies its supported settings to the target. This example uses the resulting target settings to serialize an object:
 
 ```csharp
 using System;
@@ -73,7 +76,11 @@ class UseMethodExample
         // Use the Use<T> method to copy settings from CustomSettings to target
         targetSettings.Use<CustomSettings>();
 
-        Console.WriteLine($"Settings have been applied from CustomSettings");
+        Console.WriteLine(JsonConvert.SerializeObject(new { name = "Alice", note = (string)null }, targetSettings));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="827d44a7eb360bd2ab981c2e"><a href="~/run-actions/827d44a7eb360bd2ab981c2e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/827d44a7eb360bd2ab981c2e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

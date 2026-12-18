@@ -4,11 +4,13 @@ example:
 - *content
 ---
 
-Resilience patterns like retry logic capture valuable evidence—attempt counts, wait intervals, method signatures, latency measurements—when transient faults occur, but standard exception serialization loses this context entirely. Losing this evidence makes post-incident diagnosis difficult and hides important patterns about which operations are retryable and how long customers should wait. The `TransientFaultExceptionConverter` preserves the complete `TransientFaultEvidence` structure during JSON serialization, capturing attempts, recovery wait times, method descriptors, and inner exceptions in a structured format suitable for logging systems, APM platforms, and diagnostic dashboards. This example demonstrates how to use the `TransientFaultExceptionConverter` with retry exceptions:
+`TransientFaultExceptionConverter` delegates writing to a registered exception converter. This lower-level example constructs and registers the converter directly before the general exception converter; `AddTransientFaultExceptionConverter()` is also available for registration. It then serializes a transient fault with its underlying exception:
 
 ```csharp
 using System;
 using Codebelt.Extensions.Newtonsoft.Json.Converters;
+using Cuemon.Reflection;
+using Cuemon.Resilience;
 using Newtonsoft.Json;
 
 namespace Examples;
@@ -17,54 +19,19 @@ public class TransientFaultProgram
 {
     public static void Main()
     {
-        // Create settings with TransientFaultExceptionConverter
         var settings = new JsonSerializerSettings();
         settings.Converters.Add(new TransientFaultExceptionConverter());
-        settings.Converters.Add(new ExceptionConverter(includeStackTrace: true, includeData: false));
+        settings.Converters.AddExceptionConverter(includeStackTrace: false, includeData: false);
 
-        try
-        {
-            // Simulate a transient fault scenario with an inner exception
-            var innerException = new TimeoutException("Database connection timeout");
-
-            // Create an exception that wraps the transient fault context
-            var fault = new Exception("Failed to fetch user data after 3 attempts", innerException);
-
-            // Serialize the exception - the converter will handle the serialization
-            var json = JsonConvert.SerializeObject(new { error = fault }, settings);
-            Console.WriteLine("Serialized fault with resilience context:");
-            Console.WriteLine(json);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
+        var signature = new MethodSignature("OrderService", "Load", Array.Empty<string>(), Array.Empty<object>());
+        var evidence = new TransientFaultEvidence(3, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(50), signature);
+        var fault = new TransientFaultException("Could not load the order", new TimeoutException("Connection timed out"), evidence);
+        var json = JsonConvert.SerializeObject(fault, settings);
+        Console.WriteLine(json);
     }
 }
 ```
 
-The converter preserves the complete evidence structure in JSON format, including:
-
-```json
-{
-  "message": "Failed to fetch user data after 3 attempts",
-  "evidence": {
-    "attempts": 3,
-    "recoveryWaitTime": "00:00:01",
-    "totalRecoveryWaitTime": "00:00:03",
-    "latency": "00:00:00.1500000",
-    "descriptor": {
-      "caller": "MyApplication.DataService",
-      "methodName": "FetchUserData",
-      "parameters": ["userId (Int32)"],
-      "arguments": [12345]
-    }
-  },
-  "inner": {
-    "Type": "System.TimeoutException",
-    "Message": "Database connection timeout"
-  }
-}
-```
-
-This converter is particularly useful for diagnostics and logging of resilience patterns, capturing the context and progression of transient fault handling.
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="764bfa8f40457c9305c83022"><a href="~/run-actions/764bfa8f40457c9305c83022/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/764bfa8f40457c9305c83022/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

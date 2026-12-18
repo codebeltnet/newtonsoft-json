@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-ASP.NET Core applications use the dependency injection system to register formatters, middleware, and controllers, but JSON serialization configuration often lives in multiple places—local formatter instantiation, static `JsonConvert` defaults, exception handlers—making it difficult to maintain consistency and test different configurations. The `ServiceCollectionExtensions` class provides chainable registration methods that add `NewtonsoftJsonFormatterOptions` and exception response formatters to the service container, enabling centralized configuration that can be injected into all components and overridden per-test. This patterns enables configuration-as-code and supports deployment scenarios where production, staging, and development have different sensitivity and formatting rules. This example demonstrates how to register and configure `NewtonsoftJsonFormatterOptions` in the service collection:
+`ServiceCollectionExtensions` configures `NewtonsoftJsonFormatterOptions` through the options system and registers an exception response formatter. The first example creates a service collection, configures serializer settings and resolves their values through `IOptions<NewtonsoftJsonFormatterOptions>`. The second starts an HTTP host with fault descriptor options and middleware, then checks the response to a failing request.
 
 ```csharp
 using System;
@@ -14,6 +14,7 @@ using Codebelt.Extensions.Newtonsoft.Json.Formatters;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Microsoft.Extensions.Options;
 
 namespace Examples;
 
@@ -32,8 +33,8 @@ class AddNewtonsoftJsonFormatterOptionsExample
             options.SynchronizeWithJsonConvert = true;
         });
 
-        var serviceProvider = services.BuildServiceProvider();
-        var formatterOptions = serviceProvider.GetRequiredService<NewtonsoftJsonFormatterOptions>();
+        using var serviceProvider = services.BuildServiceProvider();
+        var formatterOptions = serviceProvider.GetRequiredService<IOptions<NewtonsoftJsonFormatterOptions>>().Value;
         
         Console.WriteLine("Newtonsoft.Json formatter options registered");
         Console.WriteLine($"Formatting: {formatterOptions.Settings.Formatting}");
@@ -42,37 +43,66 @@ class AddNewtonsoftJsonFormatterOptionsExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="75045fc0b130167c9d7d5c72"><a href="~/run-actions/75045fc0b130167c9d7d5c72/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/75045fc0b130167c9d7d5c72/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Adding Exception Response Formatter
 
-Unhandled exceptions in ASP.NET Core controllers and middleware are caught by the exception handling middleware which can log them and return responses, but by default it returns HTML error pages unsuitable for API clients expecting JSON. Without a registered exception response formatter that understands JSON serialization, exceptions don't get the same treatment as successful responses—they skip custom converters, sensitivity rules, and formatting preferences configured elsewhere. The `AddNewtonsoftJsonExceptionResponseFormatter` method registers a formatter that participates in the standard exception handling pipeline and serializes exceptions using the configured Newtonsoft.Json settings and sensitivity rules. This example demonstrates how to register the Newtonsoft.Json exception response formatter:
+Register the response formatter alongside fault descriptor options and exception middleware. This example starts a local host, makes a failing request and checks the JSON response:
 
 ```csharp
 using System;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;
-using Cuemon.Diagnostics;
+using Cuemon.AspNetCore.Diagnostics;
+using Cuemon.Extensions.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Examples;
 
-class AddNewtonsoftJsonExceptionResponseFormatterExample
+public class Program
 {
-    static void Main()
+    public static async Task Main()
     {
-        var services = new ServiceCollection();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddFaultDescriptorOptions(options => options.FaultDescriptor = PreferredFaultDescriptor.FaultDetails);
+        builder.Services.AddNewtonsoftJsonExceptionResponseFormatter();
+        await using var app = builder.Build();
+        app.UseFaultDescriptorExceptionHandler();
+        app.MapGet("/fail", () => { throw new InvalidOperationException("Order failed"); });
 
-        // Register the exception response formatter with custom sensitivity settings
-        services.AddNewtonsoftJsonExceptionResponseFormatter(options =>
+        await app.StartAsync();
+        try
         {
-            options.Settings.Formatting = Formatting.Indented;
-            options.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;
-        });
-
-        var serviceProvider = services.BuildServiceProvider();
-        Console.WriteLine("Exception formatter registered");
+            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            using var response = await client.GetAsync("/fail");
+            var body = await response.Content.ReadAsStringAsync();
+            if (response.StatusCode != HttpStatusCode.InternalServerError || (string)JObject.Parse(body)["error"]?["code"] != "InternalServerError")
+            {
+                throw new InvalidOperationException($"Unexpected response: {response.StatusCode} {body}");
+            }
+            Console.WriteLine(body);
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="7c5bdd1a20df6363eae75ba6"><a href="~/run-actions/7c5bdd1a20df6363eae75ba6/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/7c5bdd1a20df6363eae75ba6/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 These extension methods streamline the setup of JSON serialization and exception handling in ASP.NET Core applications by providing fluent, chainable configuration methods that integrate with the built-in dependency injection system.
 
@@ -82,7 +112,7 @@ example:
 - *content
 ---
 
-ASP.NET Core applications that adopt Newtonsoft.Json for JSON serialization need a centralized place to configure converters, naming strategies, null value handling, and serialization defaults for injection into formatters and controllers. The `AddNewtonsoftJsonFormatterOptions` method registers `NewtonsoftJsonFormatterOptions` in the dependency injection container, allowing all components that consume JSON formatting—input formatters, output formatters, exception handlers, and service-to-service clients—to use consistent serialization rules. This prevents scattered configuration duplication and enables configuration inheritance patterns where base options are extended for specific use cases. This example demonstrates registering formatter options with camelCase naming and indented formatting suitable for development and API documentation:
+`AddNewtonsoftJsonFormatterOptions` registers configuration for `IOptions<NewtonsoftJsonFormatterOptions>`. Add it to the service collection before building the provider, then resolve the options value where a consumer needs it. This example checks the configured formatting and null handling after registration:
 
 ```csharp
 using System;
@@ -91,6 +121,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Codebelt.Extensions.Newtonsoft.Json.Formatters;
+using Microsoft.Extensions.Options;
 
 namespace Examples;
 
@@ -109,11 +141,16 @@ class AddNewtonsoftJsonFormatterOptionsMethodExample
             options.SynchronizeWithJsonConvert = true;
         });
 
-        var serviceProvider = services.BuildServiceProvider();
-        Console.WriteLine("Formatter options registered");
+        using var serviceProvider = services.BuildServiceProvider();
+        var configured = serviceProvider.GetRequiredService<IOptions<NewtonsoftJsonFormatterOptions>>().Value;
+        Console.WriteLine($"Formatting: {configured.Settings.Formatting}; Null values: {configured.Settings.NullValueHandling}");
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ae27ff160a83d68f4e6d12df"><a href="~/run-actions/ae27ff160a83d68f4e6d12df/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ae27ff160a83d68f4e6d12df/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonExceptionResponseFormatter
@@ -121,32 +158,58 @@ example:
 - *content
 ---
 
-APIs need to transform application exceptions into standardized JSON error responses that follow RFC 7807 Problem Details format or organizational conventions, hiding implementation details from external clients while preserving diagnostics for internal use. Without centralized exception formatting, different endpoints expose inconsistent error structures, clients cannot reliably parse failures, and operational staff lack context for troubleshooting. The `AddNewtonsoftJsonExceptionResponseFormatter` method registers a middleware-compatible exception formatter that automatically converts unhandled exceptions to JSON responses using Newtonsoft.Json serialization, respecting environment-aware sensitivity settings to expose appropriate detail levels. This example demonstrates registering the formatter configured to expose message and stack trace for internal APIs:
+Register the formatter with fault descriptor options and exception middleware. The request below returns a JSON fault response:
 
 ```csharp
 using System;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;
-using Cuemon.Diagnostics;
+using Cuemon.AspNetCore.Diagnostics;
+using Cuemon.Extensions.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Examples;
 
-class AddNewtonsoftJsonExceptionResponseFormatterMethodExample
+public class Program
 {
-    static void Main()
+    public static async Task Main()
     {
-        var services = new ServiceCollection();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddFaultDescriptorOptions(options => options.FaultDescriptor = PreferredFaultDescriptor.FaultDetails);
+        builder.Services.AddNewtonsoftJsonExceptionResponseFormatter();
+        await using var app = builder.Build();
+        app.UseFaultDescriptorExceptionHandler();
+        app.MapGet("/fail", () => { throw new InvalidOperationException("Order failed"); });
 
-        // Register the exception response formatter with custom sensitivity settings
-        services.AddNewtonsoftJsonExceptionResponseFormatter(options =>
+        await app.StartAsync();
+        try
         {
-            options.Settings.Formatting = Formatting.Indented;
-            options.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;
-        });
-
-        var serviceProvider = services.BuildServiceProvider();
-        Console.WriteLine("Exception formatter registered");
+            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            using var response = await client.GetAsync("/fail");
+            var body = await response.Content.ReadAsStringAsync();
+            if (response.StatusCode != HttpStatusCode.InternalServerError || (string)JObject.Parse(body)["error"]?["code"] != "InternalServerError")
+            {
+                throw new InvalidOperationException($"Unexpected response: {response.StatusCode} {body}");
+            }
+            Console.WriteLine(body);
+        }
+        finally
+        {
+            await app.StopAsync();
+        }
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="38f39f790b8bd9dfaae20bee"><a href="~/run-actions/38f39f790b8bd9dfaae20bee/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/38f39f790b8bd9dfaae20bee/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

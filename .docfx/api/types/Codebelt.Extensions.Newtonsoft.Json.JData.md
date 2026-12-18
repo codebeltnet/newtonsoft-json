@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-Processing large JSON documents by fully deserializing them into memory requires buffering entire object graphs, consuming memory proportional to document size and preventing streaming architectures. Applications need a way to extract specific values or iterate over nested structures without materializing unused portions of the document. The `JData` class provides factory methods for RFC 7159-compliant streaming JSON parsing that yield values, paths, and types without requiring full deserialization, enabling efficient processing of large files and enabling downstream filtering or transformation pipelines. This example demonstrates how to parse a JSON string and extract structured results:
+`JData.ReadAll` parses JSON into a hierarchy of `JDataResult` values with paths and CLR types. It materializes the document before returning the results. This example reads the top-level properties of a JSON object:
 
 ```csharp
 using Codebelt.Extensions.Newtonsoft.Json;
@@ -38,9 +38,13 @@ namespace MyApplication
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="08dd1aa6d302d88e707675f3"><a href="~/run-actions/08dd1aa6d302d88e707675f3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/08dd1aa6d302d88e707675f3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Reading from a Stream
 
-Serialized JSON often lives in files, network streams, or message queue payloads where reading it as a complete string in memory isn't practical. The `JData.ReadAll(Stream)` overload accepts a stream and optional configuration (character encoding, whether to leave the stream open), making it easy to parse JSON directly from `FileStream`, `NetworkStream`, or formatter output without buffering to string first. This approach scales to arbitrarily large documents while maintaining the same streaming parsing semantics as string-based calls. This example demonstrates how to read JSON from a stream with configuration:
+The stream overload accepts reader options, including encoding and whether to leave the stream open. This example reads a formatter's output and flattens the result to find nested user names:
 
 ```csharp
 using Codebelt.Extensions.Newtonsoft.Json;
@@ -73,9 +77,9 @@ namespace MyApplication
                 options.LeaveOpen = true;
             }).ToList();
 
-            Console.WriteLine($"Total tokens parsed: {results.Count}");
+            Console.WriteLine($"Top-level results: {results.Count}");
 
-            var userNames = results
+            var userNames = results.Flatten()
                 .Where(r => r.PropertyName == "name")
                 .Select(r => r.Value)
                 .ToList();
@@ -88,6 +92,10 @@ namespace MyApplication
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6ad2a96e7df09027678c7eca"><a href="~/run-actions/6ad2a96e7df09027678c7eca/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6ad2a96e7df09027678c7eca/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ### Reading from a JsonReader
 
@@ -126,4 +134,8 @@ namespace MyApplication
 }
 ```
 
-The `JData` factory method returns an enumerable of `JDataResult` objects that provide hierarchical access to JSON structure through the `Path`, `Children`, and `Parent` properties. This approach enables efficient streaming parsing of large JSON documents without requiring full deserialization.
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="d4e37f04f3d501e83df225c6"><a href="~/run-actions/d4e37f04f3d501e83df225c6/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d4e37f04f3d501e83df225c6/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
+The returned results expose their hierarchy through `Path`, `Children`, and `Parent`.

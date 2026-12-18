@@ -1,0 +1,983 @@
+{
+  "examples": [
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions.InvalidJsonDocument",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions.InvalidJsonDocument#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "E138C0CAB852EAFB6BBB9AFD3C2C1C3FFB60D27D048BB33993FB32FA8079E9AB",
+      "whitespaceSha256": "E138C0CAB852EAFB6BBB9AFD3C2C1C3FFB60D27D048BB33993FB32FA8079E9AB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9C4059830DFD7C3EB21D184525F693A75CBA35B8FEC3CD9FDC383C56A9706899",
+      "whitespaceSha256": "9C4059830DFD7C3EB21D184525F693A75CBA35B8FEC3CD9FDC383C56A9706899",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7C1E5E6042274458851D72A8CFB8AED130DD65BA2356B5FACA80628F5D649023",
+      "whitespaceSha256": "7C1E5E6042274458851D72A8CFB8AED130DD65BA2356B5FACA80628F5D649023",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions.ResolveNamingStrategyOrDefault",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions.ResolveNamingStrategyOrDefault#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9D144960C8AE8305AD5BA416964AA8E7D8541E956C2944337D5F59E3FD30AB60",
+      "whitespaceSha256": "9D144960C8AE8305AD5BA416964AA8E7D8541E956C2944337D5F59E3FD30AB60",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.StringFlagsEnumConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.StringFlagsEnumConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "25022E84F046BF045000072739FA147FAA8AD3D6D5C529B89AEEFF71CFF80DE3",
+      "whitespaceSha256": "25022E84F046BF045000072739FA147FAA8AD3D6D5C529B89AEEFF71CFF80DE3",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddFailureConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddFailureConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4880388661EADFBF0EF48716DF3FAB6EE5910CE6608EBCB7B79391A62BC323EE",
+      "whitespaceSha256": "4880388661EADFBF0EF48716DF3FAB6EE5910CE6608EBCB7B79391A62BC323EE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "203DACF8A68BF467310F02AE522006EED7DB42A2C0D4FE1C04BDA9F0CF0C09D5",
+      "whitespaceSha256": "72022156B8F4336F86527033C2BFB7A4E534691C176E03F99F11016A241E91AE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "749752C4BB7EB52340F07AD67C1A3A9D0C875C1BA7311AD4F55691E4420BFD52",
+      "whitespaceSha256": "0FB40BABC52698ADE9DB78C50045B578D98E3AFC3EA2A8C66092CDD7E7F78A3E",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#3",
+      "fenceOrdinal": 3,
+      "sourceSha256": "56FC2AE5CFAE883F420CDCF2411558B6AC0B51002023B70E4C1B5BE306D22EA1",
+      "whitespaceSha256": "56FC2AE5CFAE883F420CDCF2411558B6AC0B51002023B70E4C1B5BE306D22EA1",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#4",
+      "fenceOrdinal": 4,
+      "sourceSha256": "846CD13EBB761C5DF8BACCFDC66538673C4D28A2EF0DBB84388062A7A68E4DB2",
+      "whitespaceSha256": "846CD13EBB761C5DF8BACCFDC66538673C4D28A2EF0DBB84388062A7A68E4DB2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddDataPairConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddDataPairConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "89BB1F8A65A521DDE0043C5A1072D2424E2ABC120BDD82A4FC17E2875DC4A7FE",
+      "whitespaceSha256": "89BB1F8A65A521DDE0043C5A1072D2424E2ABC120BDD82A4FC17E2875DC4A7FE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.TransientFaultExceptionConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.TransientFaultExceptionConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "28907DAC14DEDA4AF20B4B1659D5C053EE808358BD1F77887716A62C5D997E6D",
+      "whitespaceSha256": "28907DAC14DEDA4AF20B4B1659D5C053EE808358BD1F77887716A62C5D997E6D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddTransientFaultExceptionConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddTransientFaultExceptionConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "5089DCB0B0D8E94C2A144BC2415D78CC0CE215CE65E24B8F77614604E3BE1271",
+      "whitespaceSha256": "056EFE8561BBEBBA3C8AE7CA68786EE49E301455B2AE513911DE473464EA8D87",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringEnumConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringEnumConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9E8BB0FA0C33F506A85EB727090A8695BBA788BECB3D1F99BD1E9985BD04EB4F",
+      "whitespaceSha256": "9FBEA356D2B6696E46C6E510B18C0D0102228317DD0B4BA03B67A71787FE1800",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionDescriptorConverterOf",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionDescriptorConverterOf#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EB738923EBE0B45AD436895A5B39D85533CA9933A3A7027BC3A2F72D3239A118",
+      "whitespaceSha256": "41244144BE7D8F5FE9FC73D233B25827782D3CB20F1D4821D0EFB6C963393499",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringFlagsEnumConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringFlagsEnumConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "772548DFF463CE465204A31CF0E8896405CC55D6B833CAF4FDEA4DA961B3CA94",
+      "whitespaceSha256": "4DABE2DECDF063FC2D72847288E520267F0121862268D46E323D4ADF63F2BE9C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4522D2A29FF930B0433C3E991EF745562EE0C9601DAFB161FBE6DAC5602EDB73",
+      "whitespaceSha256": "4522D2A29FF930B0433C3E991EF745562EE0C9601DAFB161FBE6DAC5602EDB73",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.ExceptionConverter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.ExceptionConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "48EE1E3E70E13C218C0685EFC00827B507EAA5E74385AD4B2087C33DBDF0D6F3",
+      "whitespaceSha256": "0B23ADE021AF63BD0650851AE49801A7338F465FE14F5B02DD00E9D1B7CC4F0D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonConverterFactory",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonConverterFactory#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "CB755180D04F4B5511EFF71DF92A9997AABC93076D6983D6A110959D15C03C05",
+      "whitespaceSha256": "8686F21CEEA436F4E536B74ECE20C43C8CFF146AFFA43403FB292D8847F17BE8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B1FA03B6BBAD9F4A889069CFC2DE44195A9E9EDE26B71E051E201A49B4CA027A",
+      "whitespaceSha256": "B1FA03B6BBAD9F4A889069CFC2DE44195A9E9EDE26B71E051E201A49B4CA027A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "1B64B64D7BDD9EB29D6A62703F3CA103E26693099DD89C9C30D5445CB754753B",
+      "whitespaceSha256": "1B64B64D7BDD9EB29D6A62703F3CA103E26693099DD89C9C30D5445CB754753B",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#3",
+      "fenceOrdinal": 3,
+      "sourceSha256": "41EEE2B649C697F770B335414CF588159937F7709B22E6E1826E18BC46312993",
+      "whitespaceSha256": "41EEE2B649C697F770B335414CF588159937F7709B22E6E1826E18BC46312993",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResult",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResult#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0941BC757527139AA9616752A9529A626000BCE894477E763DCCF04815084BC8",
+      "whitespaceSha256": "0941BC757527139AA9616752A9529A626000BCE894477E763DCCF04815084BC8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D09019488137C4B61E34753D922D552C02021D648D45D21071E7E7783C069DA5",
+      "whitespaceSha256": "58C2F5A8044B43AF422F79ADBD2852E83E332BEE38552668FDC826BA4416D395",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.Flatten",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.Flatten#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "8138656AC060E73CD784E4F72C6C34B56B2DF940A4A230A8692CD4C2384A5B9F",
+      "whitespaceSha256": "8138656AC060E73CD784E4F72C6C34B56B2DF940A4A230A8692CD4C2384A5B9F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractObjectValues",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractObjectValues#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4A9E29427B1288865B5F894FBCA7801E38DF028CC2131AC7FEE69F705AD1D7A3",
+      "whitespaceSha256": "4A9E29427B1288865B5F894FBCA7801E38DF028CC2131AC7FEE69F705AD1D7A3",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractArrayValues",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractArrayValues#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "41319F67B66B991ACC756CCBBB37CD64A4810012C7E3150D0EEBC2B1FD260B46",
+      "whitespaceSha256": "41319F67B66B991ACC756CCBBB37CD64A4810012C7E3150D0EEBC2B1FD260B46",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "49F7A49720A280BD4F07B8403A06C330A99BD155263BCFE4A456A88D9F0C6B66",
+      "whitespaceSha256": "0DFBB007FD137057798FEF474002773C543F61F0CB4266416F0B885C2C6677B0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WriteObject",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WriteObject#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "6E449CC698C3255452B8CD597090CE2A3376AEF02C99C2F9DB1FB235666C0BF4",
+      "whitespaceSha256": "EF8170975963354BAF7452F8C3A35AE3D957917BF7F913A0996C09684055BFA1",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WritePropertyName",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WritePropertyName#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "215DD42FBA2AD5FD97444D226B36A778E3E78940BA3AA4E74C9E7B46F3AA5958",
+      "whitespaceSha256": "215DD42FBA2AD5FD97444D226B36A778E3E78940BA3AA4E74C9E7B46F3AA5958",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.DynamicContractResolver",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.DynamicContractResolver#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "FCA7CF58EC8E2EC70DEA1C002C3DEA9D0B308B6B1B9EB321E97F34783CC528A7",
+      "whitespaceSha256": "988EE24BEF4C3BDA6F65350C6AF1A8CBDF1375514F0F08E5263F8924C293361F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "528F59D2516D417307A8817B59C8867BC5979FB1712504C115547896BC95737C",
+      "whitespaceSha256": "528F59D2516D417307A8817B59C8867BC5979FB1712504C115547896BC95737C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions.ApplyToDefaultSettings",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions.ApplyToDefaultSettings#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "F79AAE006BDE75CCD8182606648B35E07C89F16020ACC8B76B25A1359670E632",
+      "whitespaceSha256": "F79AAE006BDE75CCD8182606648B35E07C89F16020ACC8B76B25A1359670E632",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C8D2F113F6961FDE8448A8761D03DE7CC2B80E4FD879337DE3275A81E2827FF7",
+      "whitespaceSha256": "C8D2F113F6961FDE8448A8761D03DE7CC2B80E4FD879337DE3275A81E2827FF7",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "D21D8836916FAF9A2F499A10C4BE06A2820DFF3A4AB91C0F4DF224781D937427",
+      "whitespaceSha256": "EE5F7C4E3CF99E5E6F1BB3893F62192FF3B301FF3E8A73A749C492756F9949C0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#3",
+      "fenceOrdinal": 3,
+      "sourceSha256": "FDCABAE5F797C1570FCB19E0F83F356D3632ED1B81445D021220BA2595ADF6A0",
+      "whitespaceSha256": "9E25217AB41A3D98FC6216C8BDA7ED035B4F57C500C279CF811FD2847AAB09A4",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "5265B5DA45654FC39C690217AED8AC6B7804237B754225E07B89472E89FD4D59",
+      "whitespaceSha256": "5265B5DA45654FC39C690217AED8AC6B7804237B754225E07B89472E89FD4D59",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "413A9087C41F37BE44690A6025D23C35DBD714EC50C25E7A928BF48C39FBB4B5",
+      "whitespaceSha256": "413A9087C41F37BE44690A6025D23C35DBD714EC50C25E7A928BF48C39FBB4B5",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#3",
+      "fenceOrdinal": 3,
+      "sourceSha256": "29B45F9A4432C7C2C84BA730B895E9058F021313C87B272B6E4104506019AFC7",
+      "whitespaceSha256": "D50A5AB33BAB00AA1B782C7482264FE654B5E84EB7ED8A727222516242718B6F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#4",
+      "fenceOrdinal": 4,
+      "sourceSha256": "8BD9BBF3B689AC1C5F950E278BBFA910938F827E40E09EB01F640986B3F231DB",
+      "whitespaceSha256": "8BD9BBF3B689AC1C5F950E278BBFA910938F827E40E09EB01F640986B3F231DB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#3",
+      "fenceOrdinal": 3,
+      "sourceSha256": "A618F2992798943CC78FCADD1572BA9B9A1A5D3F6E35BC1FE906D411509280F4",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Primitives@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringValuesConverter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringValuesConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "584B0E69D3072B49DD6EA8A1AA3DD8CE73F73C1F014B3BB121ECCD259E8DAA35",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Primitives@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "F974519365460B3568BD4DD3BE356DBF3125DE19C5FD4CCB4DF6F1E00AE50A59",
+      "whitespaceSha256": "F974519365460B3568BD4DD3BE356DBF3125DE19C5FD4CCB4DF6F1E00AE50A59",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "B6F36C1AC835CDD25DDB90A5674E1D868CCEB7A7C08EEC0EA8CCF552F4ECB825",
+      "whitespaceSha256": "B6F36C1AC835CDD25DDB90A5674E1D868CCEB7A7C08EEC0EA8CCF552F4ECB825",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddHttpExceptionDescriptorConverter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddHttpExceptionDescriptorConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "193657505782B5410E5FD5B4BF1E0AEA82CBA8718E0B0BE8ACFD804B1C7AD428",
+      "whitespaceSha256": "193657505782B5410E5FD5B4BF1E0AEA82CBA8718E0B0BE8ACFD804B1C7AD428",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddProblemDetailsConverter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddProblemDetailsConverter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D407B42674CE68C4F4914735759376316E77B798C066474BA84C79B141004454",
+      "whitespaceSha256": "D407B42674CE68C4F4914735759376316E77B798C066474BA84C79B141004454",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0BEDF8A59B00D65D2F53C6C0C053A41189618B41C0A88D7BFBC5B470F2D14A83",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Options@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonFormatterOptions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonFormatterOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B7A0F375005937AC16A3CDF822A335648CA34919798416E4A909B9C6289FC460",
+      "whitespaceSha256": "B7A0F375005937AC16A3CDF822A335648CA34919798416E4A909B9C6289FC460",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4448A9D1AB9A9FD3935C3D05C81DD42A2AD82D86164035BEAFAB31BEB47A7F59",
+      "whitespaceSha256": "D0F7E9669ECAD44B91B8997E390F3A3DA4F3DAABDA44BD919470336827EE675C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions.Use",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions.Use#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "E8B4D377F74A936F44E622F8320AFA14B65A4F45CA3721D9525C36CD35BB16F6",
+      "whitespaceSha256": "E8B4D377F74A936F44E622F8320AFA14B65A4F45CA3721D9525C36CD35BB16F6",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationInputFormatter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationInputFormatter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "89A767CE18611F20F2EC8B68971605729240B1B4CBAF3237943FE5CC5EE9D51F",
+      "whitespaceSha256": "89A767CE18611F20F2EC8B68971605729240B1B4CBAF3237943FE5CC5EE9D51F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationOutputFormatter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationOutputFormatter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "38569697DE08A4D3C4AADC72B4BE123E7728D17B78A1778BEAF9AEB29DB91A9B",
+      "whitespaceSha256": "38569697DE08A4D3C4AADC72B4BE123E7728D17B78A1778BEAF9AEB29DB91A9B",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcBuilderExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "474275C3C02B26B7915B8A248E92033801728084D4A429E3BFB17CAA8C95A442",
+      "whitespaceSha256": "474275C3C02B26B7915B8A248E92033801728084D4A429E3BFB17CAA8C95A442",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcCoreBuilderExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcCoreBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "87C4A322685189FA3A92FEDBFA913DF47BA25A5EF11CD9314804AFE9F6A4FCAD",
+      "whitespaceSha256": "87C4A322685189FA3A92FEDBFA913DF47BA25A5EF11CD9314804AFE9F6A4FCAD",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationMvcOptionsSetup",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationMvcOptionsSetup#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "38EABF81A55DD2C6F9F28D8BAEC6064CC31D58B13A9347A515499929752E2EDF",
+      "whitespaceSha256": "38EABF81A55DD2C6F9F28D8BAEC6064CC31D58B13A9347A515499929752E2EDF",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions#2",
+      "fenceOrdinal": 2,
+      "sourceSha256": "9A8023B2CF6BA7D60AE8A2707B90C341EFCC4BE9A060F6062E4CEB292E164A05",
+      "whitespaceSha256": "9A8023B2CF6BA7D60AE8A2707B90C341EFCC4BE9A060F6062E4CEB292E164A05",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonExceptionResponseFormatter",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonExceptionResponseFormatter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9A8023B2CF6BA7D60AE8A2707B90C341EFCC4BE9A060F6062E4CEB292E164A05",
+      "whitespaceSha256": "9A8023B2CF6BA7D60AE8A2707B90C341EFCC4BE9A060F6062E4CEB292E164A05",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.ServiceCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "71802D24F5BA6FC7E4DC2BFAC647585A64E78E136061440AB85CD54E5E0AAFB2",
+      "whitespaceSha256": "71802D24F5BA6FC7E4DC2BFAC647585A64E78E136061440AB85CD54E5E0AAFB2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    }
+  ]
+}

@@ -32,13 +32,17 @@ class JsonSerializerSettingsExtensionsExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="dba3e26576f8730bec7e9e6b"><a href="~/run-actions/dba3e26576f8730bec7e9e6b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/dba3e26576f8730bec7e9e6b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions.ApplyToDefaultSettings
 example:
 - *content
 ---
 
-Applications that use `JsonConvert.SerializeObject` and `JsonConvert.DeserializeObject` static methods need a way to globally configure the default serialization behavior without directly modifying the static `JsonConvert.DefaultSettings` property. The `ApplyToDefaultSettings` extension method provides a clean API to register custom converters, null value handling, formatting, and other settings into the global default settings, ensuring all subsequent JSON.NET static method calls inherit the application's serialization preferences. This is essential for applications that mix static convenience methods with formatter instances and need consistent behavior across both paths. This example demonstrates applying custom date handling and null value ignoring to the global defaults:
+`ApplyToDefaultSettings` replaces the process-wide `JsonConvert.DefaultSettings` delegate with one that returns the supplied settings instance. This example applies a date format and default-value handling, then serializes an object through `JsonConvert`:
 
 ```csharp
 using System;
@@ -58,7 +62,12 @@ class Program
         };
 
         settings.ApplyToDefaultSettings();
-        Console.WriteLine("Custom settings are now default for JSON operations");
+        var value = new { date = new DateTime(2026, 1, 2), count = 0 };
+        Console.WriteLine(JsonConvert.SerializeObject(value));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="d94587afa5e093ef2478c267"><a href="~/run-actions/d94587afa5e093ef2478c267/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d94587afa5e093ef2478c267/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

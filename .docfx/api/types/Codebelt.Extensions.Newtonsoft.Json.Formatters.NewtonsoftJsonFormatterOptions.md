@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-Configuring JSON serialization requires setting many independent properties—formatting style, null handling, property naming conventions, custom converters—and these settings must be consistently applied across input formatters, output formatters, and exception handlers. Configuring each instance separately is error-prone and hides consistency issues until runtime. The `NewtonsoftJsonFormatterOptions` class centralizes JSON configuration in a single, immutable options object that can be validated, tested, and shared across all formatter instances in your application. This example demonstrates configuring formatter options with common serialization settings:
+`NewtonsoftJsonFormatterOptions` groups mutable serializer settings, supported media types and sensitivity settings for a formatter. Configure it before constructing the formatter. This example applies camel-case naming and omits null values:
 
 ```csharp
 using System;
@@ -31,15 +31,21 @@ namespace MyApplication
             options.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;
 
             var formatter = new NewtonsoftJsonFormatter(options);
-            Console.WriteLine("Formatter options configured");
+            using var stream = formatter.Serialize(new { DisplayName = "Alice", Note = (string)null }, typeof(object));
+            using var reader = new System.IO.StreamReader(stream);
+            Console.WriteLine(reader.ReadToEnd());
         }
     }
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="1eb2cd80defff35bfe56d09a"><a href="~/run-actions/1eb2cd80defff35bfe56d09a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1eb2cd80defff35bfe56d09a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Customizing Media Types
 
-ASP.NET Core uses content negotiation to select input/output formatters based on request Accept headers and response Content-Type, but the default media type list (application/json, text/json, application/problem+json) may not match custom or vendor-specific media types your API supports. Without adding custom media types to the formatter, valid requests with "application/vnd.api+json" or other conventions are rejected even though your formatter could handle them. The `SupportedMediaTypes` property lets you extend the default list to match your API's contract, enabling content negotiation to succeed for additional media types. This example demonstrates configuring supported media types:
+`SupportedMediaTypes` holds the media types available to integrations that use these options. This example replaces the list with three media types, including a vendor-specific type:
 
 ```csharp
 using System;
@@ -76,9 +82,13 @@ namespace MyApplication
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c5a16e3b8bd416324b97fd25"><a href="~/run-actions/c5a16e3b8bd416324b97fd25/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c5a16e3b8bd416324b97fd25/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Exception Handling with Converters
 
-Exception responses in REST APIs must balance two competing needs: developers need detailed stack traces and error context for diagnostics, while external clients should see minimal details that don't expose implementation internals. A single formatter configuration can't satisfy both; you need per-audience sensitivity controls. The `SensitivityDetails` flag and custom exception converter registration enable environment-aware configuration where development APIs include stack traces and data while production APIs omit them, all from the same code base. This example demonstrates adding exception converters with sensitivity configuration:
+The formatter registers exception converters using `SensitivityDetails` during construction. This example enables stack trace and data inclusion, then serializes an exception with a data value. The exception has not been thrown, so it has no stack trace to include:
 
 ```csharp
 using System;
@@ -98,26 +108,24 @@ namespace MyApplication
             options.SensitivityDetails = FaultSensitivityDetails.StackTrace 
                 | FaultSensitivityDetails.Data;
 
-            // Add custom converters
-            options.Settings.Converters.AddExceptionConverter(
-                includeStackTrace: true,
-                includeData: true
-            );
-
-            options.Settings.Converters.AddExceptionDescriptorConverterOf<ExceptionDescriptor>(
-                setup => setup.SensitivityDetails = options.SensitivityDetails
-            );
-
             var formatter = new NewtonsoftJsonFormatter(options);
-            Console.WriteLine("Exception handling configured");
+            var error = new InvalidOperationException("Order failed");
+            error.Data["OrderId"] = 42;
+            using var stream = formatter.Serialize(error, typeof(Exception));
+            using var reader = new System.IO.StreamReader(stream);
+            Console.WriteLine(reader.ReadToEnd());
         }
     }
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="96689dc7f2f3710fb0ae2c08"><a href="~/run-actions/96689dc7f2f3710fb0ae2c08/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/96689dc7f2f3710fb0ae2c08/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Synchronizing with JsonConvert
 
-Applications often use static `JsonConvert.SerializeObject` and `JsonConvert.DeserializeObject` calls throughout the codebase for quick JSON operations, but these calls don't automatically use the formatter's configuration, leading to inconsistent behavior between formatted responses and ad-hoc serialization. The `SynchronizeWithJsonConvert` flag addresses this by registering the formatter's settings as `JsonConvert.DefaultSettings`, ensuring all JSON operations in your application—whether via formatters or static calls—use the same configuration. This example demonstrates synchronizing with global JsonConvert settings:
+Setting `SynchronizeWithJsonConvert` causes the formatter constructor to assign its settings to `JsonConvert.DefaultSettings`, affecting subsequent operations that use those defaults. This example configures the formatter and serializes through `JsonConvert`:
 
 ```csharp
 using System;
@@ -148,5 +156,9 @@ namespace MyApplication
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ede70c4ecf0ccd7052fcbef2"><a href="~/run-actions/ede70c4ecf0ccd7052fcbef2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ede70c4ecf0ccd7052fcbef2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The `NewtonsoftJsonFormatterOptions` class implements `IExceptionDescriptorOptions`, `IContentNegotiation`, and `IValidatableParameterObject`, providing comprehensive validation and configuration capabilities. The default configuration includes reasonable defaults for JSON formatting, null value handling, date parsing, and a set of commonly-used converters.

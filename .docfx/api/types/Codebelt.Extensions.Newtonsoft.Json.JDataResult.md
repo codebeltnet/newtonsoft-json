@@ -32,7 +32,7 @@ namespace MyApplication
             var results = JData.ReadAll(json).ToList();
 
             // Find results with specific properties
-            var firstNameResult = results.FirstOrDefault(r => r.PropertyName == "firstName");
+            var firstNameResult = results.Flatten().FirstOrDefault(r => r.PropertyName == "firstName");
             if (firstNameResult != null)
             {
                 Console.WriteLine($"Property: {firstNameResult.PropertyName}");
@@ -42,11 +42,11 @@ namespace MyApplication
             }
 
             // Find results with children (complex objects/arrays)
-            var complexResults = results.Where(r => r.Children.Count > 0).ToList();
+            var complexResults = results.Flatten().Where(r => r.Children.Count > 0).ToList();
             Console.WriteLine($"Complex structures found: {complexResults.Count}");
 
             // Navigate hierarchy
-            var profileResults = results.Where(r => r.PropertyName == "profile").ToList();
+            var profileResults = results.Flatten().Where(r => r.PropertyName == "profile").ToList();
             foreach (var profileResult in profileResults)
             {
                 Console.WriteLine($"Profile has {profileResult.Children.Count} children");
@@ -57,11 +57,11 @@ namespace MyApplication
             }
 
             // Find results with parent references
-            var rootResults = results.Where(r => r.Parent == null).ToList();
+            var rootResults = results;
             Console.WriteLine($"Root level results: {rootResults.Count}");
 
             // Traverse and print structure
-            PrintHierarchy(results.Where(r => r.Parent == null).ToList(), 0);
+            PrintHierarchy(results, 0);
         }
 
         private static void PrintHierarchy(List<JDataResult> results, int indent)
@@ -89,6 +89,10 @@ namespace MyApplication
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2b253a433aa1777f330b9750"><a href="~/run-actions/2b253a433aa1777f330b9750/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2b253a433aa1777f330b9750/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The `JDataResult` class provides the following properties:
 

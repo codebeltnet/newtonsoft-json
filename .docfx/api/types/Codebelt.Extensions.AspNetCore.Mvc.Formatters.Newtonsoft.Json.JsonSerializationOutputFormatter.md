@@ -4,56 +4,73 @@ example:
 - *content
 ---
 
-ASP.NET Core MVC converts controller action return values to HTTP response bodies using output formatters, but without registering a Newtonsoft.Json-aware formatter, responses use the default System.Text.Json serializer which doesn't know about custom converters, exception descriptors, or exception sensitivity settings configured elsewhere. Objects with complex serialization requirements—exceptions, domain models with custom converters, flag enums—won't serialize correctly unless an output formatter that understands Newtonsoft.Json is available. The `JsonSerializationOutputFormatter` class integrates Newtonsoft.Json serialization into the MVC response pipeline, applying custom converters and settings configured in `NewtonsoftJsonFormatterOptions` to all response objects. This example demonstrates direct instantiation and usage of the JSON output formatter to serialize objects:
+Register the Newtonsoft.Json MVC formatters and request a controller resource. The response uses the `JsonProperty` name configured on the model, demonstrating the output formatter's JSON.NET contract.
+
+The metadata switch enables MVC model metadata in the file-based execution environment used by the run actions.
 
 ```csharp
 using System;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;
-using Codebelt.Extensions.Newtonsoft.Json.Formatters;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Examples;
 
-public class WeatherForecast
+public sealed class Order
 {
-    public DateTime Date { get; set; }
-    public int Temperature { get; set; }
-    public string Summary { get; set; }
-    public string Location { get; set; }
+    [JsonProperty("display_name")]
+    public string Name { get; set; } = "Alice";
 }
 
-class JsonSerializationOutputFormatterExample
+[Route("orders")]
+public sealed class OrdersController : ControllerBase
 {
-    static void Main()
+    [HttpGet]
+    public ActionResult<Order> Get() => new Order();
+}
+
+public class Program
+{
+    public static async Task Main()
     {
-        // Create formatter with custom options
-        var options = new NewtonsoftJsonFormatterOptions
+        AppContext.SetSwitch("Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported", true);
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddControllers().AddNewtonsoftJsonFormatters();
+        await using var app = builder.Build();
+        app.MapControllers();
+        var mvc = app.Services.GetRequiredService<IOptions<MvcOptions>>().Value;
+        if (!mvc.OutputFormatters.OfType<JsonSerializationOutputFormatter>().Any())
         {
-            Settings = new JsonSerializerSettings
+            throw new InvalidOperationException("Newtonsoft.Json output formatter is missing.");
+        }
+        await app.StartAsync();
+        try
+        {
+            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+            var body = await client.GetStringAsync("/orders");
+            if ((string)JObject.Parse(body)["display_name"] != "Alice")
             {
-                Formatting = Formatting.Indented,
-                NullValueHandling = NullValueHandling.Ignore
+                throw new InvalidOperationException("The response did not contain the expected JSON property.");
             }
-        };
-
-        var outputFormatter = new JsonSerializationOutputFormatter(options);
-
-        // Create object to serialize
-        var forecast = new WeatherForecast
+            Console.WriteLine(body);
+        }
+        finally
         {
-            Date = DateTime.Now,
-            Temperature = 25,
-            Summary = "Warm",
-            Location = "Seattle"
-        };
-
-        // The formatter is now registered and ready to handle JSON serialization
-        // in an ASP.NET Core MVC application response pipeline
-        var json = JsonConvert.SerializeObject(forecast, options.Settings);
-        Console.WriteLine("Serialized WeatherForecast:");
-        Console.WriteLine(json);
+            await app.StopAsync();
+        }
     }
 }
 ```
 
-The `JsonSerializationOutputFormatter` respects the formatter options and applies custom converters such as exception descriptor converters when serializing response objects. It supports the same media types as the input formatter and automatically handles content negotiation.
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6c4c5e65fe5df352bb606ff4"><a href="~/run-actions/6c4c5e65fe5df352bb606ff4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6c4c5e65fe5df352bb606ff4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

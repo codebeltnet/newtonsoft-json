@@ -36,7 +36,7 @@ public class ConverterFactoryExample
         var converter = JsonConverterFactory.Create<Coordinate>(
             writer: (jw, coord, serializer) =>
             {
-                jw.WriteValue($"{coord.Latitude:F4},{coord.Longitude:F4}");
+                jw.WriteValue(FormattableString.Invariant($"{coord.Latitude:F4},{coord.Longitude:F4}"));
             },
             reader: (jr, type, currentValue, serializer) =>
             {
@@ -63,9 +63,13 @@ public class ConverterFactoryExample
         Console.WriteLine($"Serialized coordinate: {json}");
         
         var deserialized = JsonConvert.DeserializeObject<Coordinate>(json, settings);
-        Console.WriteLine($"Deserialized: Latitude={deserialized.Latitude}, Longitude={deserialized.Longitude}");
+        Console.WriteLine(FormattableString.Invariant($"Deserialized: Latitude={deserialized.Latitude}, Longitude={deserialized.Longitude}"));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="1c886a7e86675480ffa3cd16"><a href="~/run-actions/1c886a7e86675480ffa3cd16/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1c886a7e86675480ffa3cd16/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The `JsonConverterFactory` accepts write and read delegates that implement custom serialization logic for a specific type. The factory creates a `JsonConverter` instance that can be registered in `JsonSerializerSettings.Converters` and will intercept serialization and deserialization of that type using the provided delegates.

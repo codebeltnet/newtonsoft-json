@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-ASP.NET Core applications frequently need to serialize framework types like `HttpExceptionDescriptor`, `ProblemDetails`, and `StringValues` in error responses, diagnostic logs, and middleware context. Out-of-the-box JSON.NET doesn't know how to handle these types efficiently, producing verbose or incorrect output that doesn't match REST API conventions. The `JsonConverterCollectionExtensions` class provides specialized converter registration methods for these ASP.NET Core-specific types, enabling clean, RFC-compliant serialization without custom marshaling. These extension methods enable seamless JSON serialization of ASP.NET Core framework types and improve error response handling with standardized problem details format. This example demonstrates adding converters for HTTP exception descriptors and observing the registered behavior:
+`JsonConverterCollectionExtensions` registers converters for `HttpExceptionDescriptor`, `ProblemDetails`, and `StringValues`. Create a `JsonSerializerSettings` instance, add the converter that matches the value, and pass those settings to JSON.NET. The first example serializes a descriptor with a correlation ID; subsequent examples write a problem and a collection of header values.
 
 ```csharp
 using System;
@@ -27,10 +27,15 @@ class HttpExceptionDescriptorConverterExample
             setup.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;
         });
 
-        Console.WriteLine("HTTP exception converter registered");
+        var descriptor = new HttpExceptionDescriptor(new InvalidOperationException("Order failed"), message: "The order could not be processed.") { CorrelationId = "request-123" };
+        Console.WriteLine(JsonConvert.SerializeObject(descriptor, settings));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="87ad6e2eda79b8b44146d997"><a href="~/run-actions/87ad6e2eda79b8b44146d997/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/87ad6e2eda79b8b44146d997/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ### Adding a Problem Details Converter
 
@@ -67,6 +72,10 @@ class ProblemDetailsConverterExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="fda5d4553412b13a9a0d904f"><a href="~/run-actions/fda5d4553412b13a9a0d904f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/fda5d4553412b13a9a0d904f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Adding a StringValues Converter
 
 The following example demonstrates adding a converter for `StringValues` (HTTP header values):
@@ -96,6 +105,10 @@ class StringValuesConverterExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="bcda07e98b575025b0590391"><a href="~/run-actions/bcda07e98b575025b0590391/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/bcda07e98b575025b0590391/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 These extension methods enable seamless JSON serialization of ASP.NET Core framework types and improve error response handling with standardized problem details format.
 
 ---
@@ -104,11 +117,12 @@ example:
 - *content
 ---
 
-ASP.NET Core applications serving HTTP clients need to transform exceptions into standardized error responses that follow RFC 7807 Problem Details format or custom HTTP exception schemas. Raw exception serialization exposes internal details inappropriate for external clients, while under-reporting hides debugging information needed for internal diagnostics. The `AddHttpExceptionDescriptorConverter` method registers a converter for `HttpExceptionDescriptor` types that captures HTTP-specific error context—status codes, headers, content negotiation results—and respects environment-aware sensitivity settings to control which details appear in external versus internal error responses. This example demonstrates configuring the converter with message and stack trace details suitable for internal API clients:
+`AddHttpExceptionDescriptorConverter` registers a converter for `HttpExceptionDescriptor`. It writes the descriptor's status and optional request identifiers alongside its error details. This example serializes a descriptor with a correlation ID:
 
 ```csharp
 using System;
 using Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;
+using Cuemon.AspNetCore.Diagnostics;
 using Cuemon.Diagnostics;
 using Newtonsoft.Json;
 
@@ -126,10 +140,15 @@ class AddHttpExceptionDescriptorConverterExample
             setup.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;
         });
 
-        Console.WriteLine("HTTP exception descriptor converter registered");
+        var descriptor = new HttpExceptionDescriptor(new InvalidOperationException("Order failed"), message: "The order could not be processed.") { CorrelationId = "request-123" };
+        Console.WriteLine(JsonConvert.SerializeObject(descriptor, settings));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2432f14b65031defbb9e8043"><a href="~/run-actions/2432f14b65031defbb9e8043/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2432f14b65031defbb9e8043/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddProblemDetailsConverter
@@ -137,7 +156,7 @@ example:
 - *content
 ---
 
-Modern REST APIs follow RFC 7807 Problem Details format for standardized error responses that clients and API gateways can parse, route, and handle consistently. The default JSON.NET serialization of `ProblemDetails` produces correct JSON but misses opportunities to integrate with custom error mapping, status code conventions, and content negotiation preferences. The `AddProblemDetailsConverter` method registers a converter for `ProblemDetails` that aligns serialization with RFC 7807 standards while enabling customization hooks for application-specific error details, type URIs, and validation error aggregation. This is essential for building APIs that provide rich, machine-readable error information to API clients and service meshes. This example demonstrates registering the converter for RFC-compliant error responses:
+`AddProblemDetailsConverter` writes non-null problem detail fields and extension values using the serializer's naming strategy. This example serializes a validation problem:
 
 ```csharp
 using System;
@@ -170,13 +189,17 @@ class AddProblemDetailsConverterExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="03bb0c0ca6fbaf1d84b6e6f4"><a href="~/run-actions/03bb0c0ca6fbaf1d84b6e6f4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/03bb0c0ca6fbaf1d84b6e6f4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringValuesConverter
 example:
 - *content
 ---
 
-ASP.NET Core headers and query parameters are represented as `StringValues` collections for efficient multi-value handling, but standard JSON serialization produces verbose output unsuitable for diagnostics, logging, and API responses that need to include header information. Many applications need to serialize header sets, parameter collections, or accept-header preferences as JSON for request/response bodies, middleware context, or observability payloads. The `AddStringValuesConverter` method registers a converter for `StringValues` that produces compact, readable JSON arrays of header values, enabling applications to include HTTP header metadata in JSON structures without custom conversion logic. This example demonstrates registering the converter for serializing header collections:
+`AddStringValuesConverter` writes multiple values as an array and a single value as a string. This example serializes two header values:
 
 ```csharp
 using System;
@@ -202,3 +225,7 @@ class AddStringValuesConverterExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ef485816a8bba6341b1d596a"><a href="~/run-actions/ef485816a8bba6341b1d596a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ef485816a8bba6341b1d596a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -1,0 +1,1335 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "id": "03967ce310cd0f3497329025",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationInputFormatter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationInputFormatter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Text;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Options;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic sealed class Order\n{\n    [JsonProperty(\"display_name\")]\n    public string Name { get; set; }\n}\n\n[ApiController]\n[Route(\"orders\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<Order> Post([FromBody] Order order) => order;\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Services.AddControllers().AddNewtonsoftJsonFormatters();\n        await using var app = builder.Build();\n        app.MapControllers();\n        var mvc = app.Services.GetRequiredService<IOptions<MvcOptions>>().Value;\n        if (!mvc.InputFormatters.OfType<JsonSerializationInputFormatter>().Any())\n        {\n            throw new InvalidOperationException(\"Newtonsoft.Json input formatter is missing.\");\n        }\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            using var content = new StringContent(\"{\\\"display_name\\\":\\\"Alice\\\"}\", Encoding.UTF8, \"application/json\");\n            using var response = await client.PostAsync(\"/orders\", content);\n            response.EnsureSuccessStatusCode();\n            var body = await response.Content.ReadAsStringAsync();\n            if ((string)JObject.Parse(body)[\"display_name\"] != \"Alice\")\n            {\n                throw new InvalidOperationException(\"The request was not bound and echoed as expected.\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "03bb0c0ca6fbaf1d84b6e6f4",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddProblemDetailsConverter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddProblemDetailsConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Microsoft.AspNetCore.Mvc;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass AddProblemDetailsConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add problem details converter for RFC 7807 responses\n        settings.Converters.AddProblemDetailsConverter();\n\n        var problemDetails = new ProblemDetails\n        {\n            Type = \"https://example.com/errors/validation-failed\",\n            Title = \"One or more validation errors occurred.\",\n            Status = 422,\n            Detail = \"The request body contains invalid data.\"\n        };\n\n        var json = JsonConvert.SerializeObject(problemDetails, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "07b12c8850005689c155f60b",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringEnumConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringEnumConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nenum Status { Active, Inactive, Pending }\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Register the converter for enum names\n        settings.Converters.AddStringEnumConverter();\n\n        // Serialize an object with enum values\n        var data = new { status = Status.Active, message = \"Online\" };\n        var json = JsonConvert.SerializeObject(data, settings);\n        \n        // Output: { \"status\": \"Active\", \"message\": \"Online\" }\n        Console.WriteLine($\"Serialized with enum converter: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "08dd1aa6d302d88e707675f3",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using Codebelt.Extensions.Newtonsoft.Json;\nusing System;\nusing System.Linq;\n\nnamespace MyApplication\n{\n    public class JDataStringProgram\n    {\n        public static void Main()\n        {\n            var json = @\"{\n                \"\"name\"\": \"\"Alice\"\",\n                \"\"age\"\": 30,\n                \"\"email\"\": \"\"alice@example.com\"\"\n            }\";\n\n            var results = JData.ReadAll(json).ToList();\n\n            foreach (var result in results)\n            {\n                Console.WriteLine($\"Path: {result.Path}\");\n                Console.WriteLine($\"Property: {result.PropertyName}\");\n                Console.WriteLine($\"Value: {result.Value}\");\n                Console.WriteLine($\"Type: {result.Type?.Name}\");\n                Console.WriteLine(\"---\");\n            }\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "1825da7ae80c2393668d6fbe",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass JsonWriterExtensionsExample\n{\n    static void Main()\n    {\n        using var sw = new StringWriter();\n        using var jw = new JsonTextWriter(sw);\n        var serializer = JsonSerializer.Create();\n\n        jw.WriteStartObject();\n        jw.WritePropertyName(\"user\");\n        jw.WriteStartObject();\n        jw.WritePropertyName(\"name\");\n        jw.WriteValue(\"Alice\");\n        jw.WriteEndObject();\n        \n        jw.WritePropertyName(\"metadata\", serializer);\n        var metadataObject = new { version = \"1.0\", timestamp = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };\n        jw.WriteObject(metadataObject, serializer);\n        \n        jw.WriteEndObject();\n\n        Console.WriteLine(sw.ToString());\n    }\n}"
+      }
+    },
+    {
+      "id": "1c886a7e86675480ffa3cd16",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonConverterFactory#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonConverterFactory",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.Globalization;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic class Coordinate\n{\n    public double Latitude { get; set; }\n    public double Longitude { get; set; }\n\n    public Coordinate() { }\n    public Coordinate(double latitude, double longitude)\n    {\n        Latitude = latitude;\n        Longitude = longitude;\n    }\n}\n\npublic class ConverterFactoryExample\n{\n    static void Main()\n    {\n        // Create a converter that serializes Coordinate as \"lat,lng\"\n        var converter = JsonConverterFactory.Create<Coordinate>(\n            writer: (jw, coord, serializer) =>\n            {\n                jw.WriteValue(FormattableString.Invariant($\"{coord.Latitude:F4},{coord.Longitude:F4}\"));\n            },\n            reader: (jr, type, currentValue, serializer) =>\n            {\n                if (jr.TokenType == JsonToken.String && jr.Value is string coordStr)\n                {\n                    var parts = coordStr.Split(',');\n                    if (parts.Length == 2 &&\n                        double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var lat) &&\n                        double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var lng))\n                    {\n                        return new Coordinate(lat, lng);\n                    }\n                }\n                return currentValue;\n            }\n        );\n\n        var settings = new JsonSerializerSettings();\n        settings.Converters.Add(converter);\n\n        var location = new Coordinate(51.5074, -0.1278); // London\n        var json = JsonConvert.SerializeObject(location, settings);\n        \n        Console.WriteLine($\"Serialized coordinate: {json}\");\n        \n        var deserialized = JsonConvert.DeserializeObject<Coordinate>(json, settings);\n        Console.WriteLine(FormattableString.Invariant($\"Deserialized: Latitude={deserialized.Latitude}, Longitude={deserialized.Longitude}\"));\n    }\n}"
+      }
+    },
+    {
+      "id": "1eb2cd80defff35bfe56d09a",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace MyApplication\n{\n    public class OptionsConfigProgram\n    {\n        public static void Main()\n        {\n            var options = new NewtonsoftJsonFormatterOptions();\n\n            // Configure JSON serialization settings\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n            options.Settings.MissingMemberHandling = MissingMemberHandling.Ignore;\n            options.Settings.ContractResolver = new CamelCasePropertyNamesContractResolver();\n\n            // Configure sensitivity for error responses\n            options.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;\n\n            var formatter = new NewtonsoftJsonFormatter(options);\n            using var stream = formatter.Serialize(new { DisplayName = \"Alice\", Note = (string)null }, typeof(object));\n            using var reader = new System.IO.StreamReader(stream);\n            Console.WriteLine(reader.ReadToEnd());\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "21885126efeef057beff3ae8",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Cuemon;\n\nnamespace Examples;\n\nclass ValidatorExtensionsExample\n{\n    static void Main()\n    {\n        var validJson = \"\"\"{ \"id\": \"123\", \"name\": \"Test\" }\"\"\";\n        var invalidJson = \"\"\"{ \"id\" \"123\" }\"\"\";\n\n        try\n        {\n            Validator.ThrowIf.InvalidJsonDocument(validJson);\n            Console.WriteLine(\"Valid JSON passed validation\");\n        }\n        catch (ArgumentException ex)\n        {\n            Console.WriteLine($\"Validation failed: {ex.Message}\");\n        }\n\n        try\n        {\n            Validator.ThrowIf.InvalidJsonDocument(invalidJson);\n        }\n        catch (ArgumentException ex)\n        {\n            Console.WriteLine($\"Invalid JSON caught: {ex.Message}\");\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "2432f14b65031defbb9e8043",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddHttpExceptionDescriptorConverter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddHttpExceptionDescriptorConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Cuemon.AspNetCore.Diagnostics;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass AddHttpExceptionDescriptorConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add HTTP exception descriptor converter with custom sensitivity settings\n        settings.Converters.AddHttpExceptionDescriptorConverter(setup =>\n        {\n            setup.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;\n        });\n\n        var descriptor = new HttpExceptionDescriptor(new InvalidOperationException(\"Order failed\"), message: \"The order could not be processed.\") { CorrelationId = \"request-123\" };\n        Console.WriteLine(JsonConvert.SerializeObject(descriptor, settings));\n    }\n}"
+      }
+    },
+    {
+      "id": "244a8aaa8247c98df4e95d8b",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\npublic class Person\n{\n    public string Name { get; set; }\n    public int Age { get; set; }\n    public DateTime BirthDate { get; set; }\n}\n\npublic class BasicFormatterProgram\n{\n    public static void Main()\n    {\n        // Create formatter with default options\n        var formatter = new NewtonsoftJsonFormatter();\n\n        var person = new Person\n        {\n            Name = \"Alice Smith\",\n            Age = 30,\n            BirthDate = new DateTime(1994, 5, 15)\n        };\n\n        // Serialize to JSON stream\n        using (var jsonStream = formatter.Serialize(person, typeof(Person)))\n        {\n            var jsonString = Encoding.UTF8.GetString(((MemoryStream)jsonStream).ToArray());\n            Console.WriteLine(\"Serialized JSON:\");\n            Console.WriteLine(jsonString);\n            Console.WriteLine();\n\n            // Deserialize back to object\n            jsonStream.Position = 0;\n            var deserializedPerson = formatter.Deserialize(jsonStream, typeof(Person)) as Person;\n\n            Console.WriteLine(\"Deserialized Object:\");\n            Console.WriteLine($\"Name: {deserializedPerson?.Name}\");\n            Console.WriteLine($\"Age: {deserializedPerson?.Age}\");\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "2a45ac9bebaf6730829def3a",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#2",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\n[Flags]\npublic enum UserRole { Admin = 1, User = 2, Guest = 4 }\n\npublic class User\n{\n    public int Id { get; set; }\n    public string Username { get; set; }\n    public UserRole Roles { get; set; }\n}\n\npublic class CustomConfigProgram\n{\n    public static void Main()\n    {\n        // Create formatter with custom configuration\n        var formatter = new NewtonsoftJsonFormatter(options =>\n        {\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n            options.Settings.ContractResolver = new CamelCasePropertyNamesContractResolver();\n            \n            // Clear default converters and add custom ones\n            options.Settings.Converters.Clear();\n            options.Settings.Converters.AddStringFlagsEnumConverter();\n            options.Settings.Converters.AddStringEnumConverter();\n        });\n\n        var user = new User\n        {\n            Id = 123,\n            Username = \"alice\",\n            Roles = UserRole.Admin | UserRole.User\n        };\n\n        using (var jsonStream = formatter.Serialize(user, typeof(User)))\n        {\n            var jsonString = Encoding.UTF8.GetString(((MemoryStream)jsonStream).ToArray());\n            Console.WriteLine(jsonString);\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "2b253a433aa1777f330b9750",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResult#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResult",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using Codebelt.Extensions.Newtonsoft.Json;\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nnamespace MyApplication\n{\n    public class JDataResultProgram\n    {\n        public static void Main()\n        {\n            var json = @\"{\n                \"\"user\"\": {\n                    \"\"id\"\": 1,\n                    \"\"profile\"\": {\n                        \"\"firstName\"\": \"\"John\"\",\n                        \"\"lastName\"\": \"\"Doe\"\",\n                        \"\"tags\"\": [\"\"admin\"\", \"\"user\"\", \"\"developer\"\"]\n                    }\n                }\n            }\";\n\n            var results = JData.ReadAll(json).ToList();\n\n            // Find results with specific properties\n            var firstNameResult = results.Flatten().FirstOrDefault(r => r.PropertyName == \"firstName\");\n            if (firstNameResult != null)\n            {\n                Console.WriteLine($\"Property: {firstNameResult.PropertyName}\");\n                Console.WriteLine($\"Value: {firstNameResult.Value}\");\n                Console.WriteLine($\"Path: {firstNameResult.Path}\");\n                Console.WriteLine($\"Type: {firstNameResult.Type?.Name}\");\n            }\n\n            // Find results with children (complex objects/arrays)\n            var complexResults = results.Flatten().Where(r => r.Children.Count > 0).ToList();\n            Console.WriteLine($\"Complex structures found: {complexResults.Count}\");\n\n            // Navigate hierarchy\n            var profileResults = results.Flatten().Where(r => r.PropertyName == \"profile\").ToList();\n            foreach (var profileResult in profileResults)\n            {\n                Console.WriteLine($\"Profile has {profileResult.Children.Count} children\");\n                foreach (var child in profileResult.Children)\n                {\n                    Console.WriteLine($\"  - {child.PropertyName}: {child.Value}\");\n                }\n            }\n\n            // Find results with parent references\n            var rootResults = results;\n            Console.WriteLine($\"Root level results: {rootResults.Count}\");\n\n            // Traverse and print structure\n            PrintHierarchy(results, 0);\n        }\n\n        private static void PrintHierarchy(List<JDataResult> results, int indent)\n        {\n            foreach (var result in results)\n            {\n                var indentation = new string(' ', indent * 2);\n                var displayValue = result.Value != null ? result.Value.ToString() : \"[object]\";\n\n                if (result.PropertyName != null)\n                {\n                    Console.WriteLine($\"{indentation}{result.PropertyName}: {displayValue}\");\n                }\n                else\n                {\n                    Console.WriteLine($\"{indentation}{displayValue}\");\n                }\n\n                if (result.Children.Count > 0)\n                {\n                    PrintHierarchy(result.Children.ToList(), indent + 1);\n                }\n            }\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "35a706aa082ba5ee43eba48f",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Serialization;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\nclass ContractResolverExtensionsExample\n{\n    static void Main()\n    {\n        var resolver = new DefaultContractResolver();\n        var namingStrategy = resolver.ResolveNamingStrategyOrDefault();\n\n        Console.WriteLine($\"Naming strategy type: {namingStrategy.GetType().Name}\");\n        var converted = namingStrategy.GetPropertyName(\"UserName\", false);\n        Console.WriteLine($\"UserName converted to: {converted}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "38f39f790b8bd9dfaae20bee",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonExceptionResponseFormatter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonExceptionResponseFormatter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;\nusing Cuemon.AspNetCore.Diagnostics;\nusing Cuemon.Extensions.AspNetCore.Diagnostics;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Services.AddFaultDescriptorOptions(options => options.FaultDescriptor = PreferredFaultDescriptor.FaultDetails);\n        builder.Services.AddNewtonsoftJsonExceptionResponseFormatter();\n        await using var app = builder.Build();\n        app.UseFaultDescriptorExceptionHandler();\n        app.MapGet(\"/fail\", () => { throw new InvalidOperationException(\"Order failed\"); });\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            client.DefaultRequestHeaders.Accept.ParseAdd(\"application/json\");\n            using var response = await client.GetAsync(\"/fail\");\n            var body = await response.Content.ReadAsStringAsync();\n            if (response.StatusCode != HttpStatusCode.InternalServerError || (string)JObject.Parse(body)[\"error\"]?[\"code\"] != \"InternalServerError\")\n            {\n                throw new InvalidOperationException($\"Unexpected response: {response.StatusCode} {body}\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "3d76de013556adb749a7c4ff",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.Flatten#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.Flatten",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Codebelt.Extensions.Newtonsoft.Json;\n\nnamespace Examples;\n\nclass FlattenExample\n{\n    static void Main()\n    {\n        var json = \"\"\"\n            {\n              \"level1\": {\n                \"level2\": {\n                  \"value\": \"deep\"\n                }\n              }\n            }\n            \"\"\";\n\n        var results = JData.ReadAll(json);\n        var flatList = results.Flatten().ToList();\n\n        Console.WriteLine($\"Flattened {flatList.Count} items from nested structure\");\n        foreach (var item in flatList.Where(r => !string.IsNullOrEmpty(r.Value?.ToString())))\n        {\n            Console.WriteLine($\"  {item.Path}: {item.Value}\");\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "42665ccf32976dea44d01192",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.ServiceCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json;\nusing Cuemon.AspNetCore.Diagnostics;\nusing Cuemon.Extensions.AspNetCore.Diagnostics;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Services.AddFaultDescriptorOptions(options => options.FaultDescriptor = PreferredFaultDescriptor.FaultDetails);\n        builder.Services.AddMinimalNewtonsoftJsonOptions();\n        await using var app = builder.Build();\n        app.UseFaultDescriptorExceptionHandler();\n        app.MapGet(\"/fail\", () => { throw new InvalidOperationException(\"Order failed\"); });\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            client.DefaultRequestHeaders.Accept.ParseAdd(\"application/json\");\n            using var response = await client.GetAsync(\"/fail\");\n            var body = await response.Content.ReadAsStringAsync();\n            if (response.StatusCode != HttpStatusCode.InternalServerError || (string)JObject.Parse(body)[\"error\"]?[\"code\"] != \"InternalServerError\")\n            {\n                throw new InvalidOperationException($\"Unexpected response: {response.StatusCode} {body}\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "444f67ff0e3fd9ad1bc299bb",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.ExceptionConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.ExceptionConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        // Create settings with exception converter\n        var settings = new JsonSerializerSettings();\n        settings.Converters.Add(new ExceptionConverter(includeStackTrace: true, includeData: true));\n\n        try\n        {\n            // Simulate an exception with nested inner exception\n            throw new InvalidOperationException(\"Outer exception occurred\", \n                new ArgumentException(\"Inner exception message\"));\n        }\n        catch (Exception ex)\n        {\n            // Serialize the exception to JSON\n            var json = JsonConvert.SerializeObject(ex, settings);\n            Console.WriteLine(\"Serialized Exception:\");\n            Console.WriteLine(json);\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "510b9ae4ed989fc4dfd64f57",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddTransientFaultExceptionConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddTransientFaultExceptionConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        settings.Converters.AddTransientFaultExceptionConverter();\n        settings.Converters.AddExceptionConverter(includeStackTrace: false, includeData: false);\n\n        var signature = new Cuemon.Reflection.MethodSignature(\"OrderService\", \"Load\", Array.Empty<string>(), Array.Empty<object>());\n        var evidence = new Cuemon.Resilience.TransientFaultEvidence(3, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(50), signature);\n        var fault = new Cuemon.Resilience.TransientFaultException(\"Could not load the order\", new TimeoutException(\"Connection timed out\"), evidence);\n        var json = JsonConvert.SerializeObject(fault, settings);\n        \n        Console.WriteLine($\"Resilience diagnostic serialized: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "59ee868495e57a77500f7b85",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringFlagsEnumConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringFlagsEnumConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\n[Flags]\nenum Permissions { Read = 1, Write = 2, Execute = 4 }\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n        var namingStrategy = new CamelCaseNamingStrategy();\n        // Register the converter - flags enums serialize as arrays of camelCase strings\n        settings.Converters.AddStringFlagsEnumConverter(namingStrategy);\n\n        // Serialize an object with flags enum values\n        var permissions = Permissions.Read | Permissions.Write;\n        var data = new { userPermissions = permissions };\n        var json = JsonConvert.SerializeObject(data, settings);\n        \n        // Output shows flags as array: { \"userPermissions\": [\"read\", \"write\"] }\n        Console.WriteLine($\"Serialized with flags converter: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "63eccc8a33e6b30a3c94143a",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.IO;\nusing System.Linq;\nusing Codebelt.Extensions.Newtonsoft.Json;\n\nnamespace Examples;\n\nclass JDataResultExtensionsExample\n{\n    static void Main()\n    {\n        var json = \"\"\"\n            {\n              \"users\": [\n                { \"id\": 1, \"name\": \"Alice\", \"age\": 30 },\n                { \"id\": 2, \"name\": \"Bob\", \"age\": 25 }\n              ],\n              \"tags\": [\"admin\", \"user\"]\n            }\n            \"\"\";\n\n        var results = JData.ReadAll(json);\n        var flat = results.Flatten().ToList();\n\n        // Demonstrate flattening\n        foreach (var item in flat)\n        {\n            if (!string.IsNullOrEmpty(item.PropertyName))\n            {\n                Console.WriteLine($\"{item.Path}: {item.Value}\");\n            }\n        }\n        \n        // Demonstrate ExtractObjectValues to extract specific properties from objects\n        flat.ExtractObjectValues(\"users.id,users.name,users.age\", extracted =>\n        {\n            var id = extracted[\"id\"].Value;\n            var name = extracted[\"name\"].Value;\n            var age = extracted[\"age\"].Value;\n            Console.WriteLine($\"Extracted: id={id}, name={name}, age={age}\");\n        });\n        \n        // Demonstrate ExtractArrayValues to extract and process arrays separately\n        flat.ExtractArrayValues(\"users,tags\", extracted =>\n        {\n            var userCount = extracted[\"users\"].Count();\n            var tagCount = extracted[\"tags\"].Count();\n            Console.WriteLine($\"Grouped arrays: found {userCount} users and {tagCount} tags\");\n        });\n    }\n}"
+      }
+    },
+    {
+      "id": "6ad2a96e7df09027678c7eca",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#2",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using Codebelt.Extensions.Newtonsoft.Json;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing System;\nusing System.IO;\nusing System.Linq;\n\nnamespace MyApplication\n{\n    public class JDataStreamProgram\n    {\n        public static void Main()\n        {\n            var data = new\n            {\n                users = new[]\n                {\n                    new { id = 1, name = \"Alice\" },\n                    new { id = 2, name = \"Bob\" }\n                }\n            };\n\n            var formatter = new NewtonsoftJsonFormatter();\n            var jsonStream = formatter.Serialize(data, data.GetType());\n\n            // Read all values from stream with UTF-8 encoding\n            var results = JData.ReadAll(jsonStream, options =>\n            {\n                options.LeaveOpen = true;\n            }).ToList();\n\n            Console.WriteLine($\"Top-level results: {results.Count}\");\n\n            var userNames = results.Flatten()\n                .Where(r => r.PropertyName == \"name\")\n                .Select(r => r.Value)\n                .ToList();\n\n            foreach (var name in userNames)\n            {\n                Console.WriteLine($\"User: {name}\");\n            }\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "6c4c5e65fe5df352bb606ff4",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationOutputFormatter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationOutputFormatter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Options;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic sealed class Order\n{\n    [JsonProperty(\"display_name\")]\n    public string Name { get; set; } = \"Alice\";\n}\n\n[Route(\"orders\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpGet]\n    public ActionResult<Order> Get() => new Order();\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Services.AddControllers().AddNewtonsoftJsonFormatters();\n        await using var app = builder.Build();\n        app.MapControllers();\n        var mvc = app.Services.GetRequiredService<IOptions<MvcOptions>>().Value;\n        if (!mvc.OutputFormatters.OfType<JsonSerializationOutputFormatter>().Any())\n        {\n            throw new InvalidOperationException(\"Newtonsoft.Json output formatter is missing.\");\n        }\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            var body = await client.GetStringAsync(\"/orders\");\n            if ((string)JObject.Parse(body)[\"display_name\"] != \"Alice\")\n            {\n                throw new InvalidOperationException(\"The response did not contain the expected JSON property.\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "6efc2eef78dc85e66e17327b",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationMvcOptionsSetup#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializationMvcOptionsSetup",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.Options;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass JsonSerializationMvcOptionsSetupExample\n{\n    static void Main()\n    {\n        // Create formatter options\n        var formatterOptions = new NewtonsoftJsonFormatterOptions\n        {\n            Settings = new JsonSerializerSettings\n            {\n                Formatting = Formatting.Indented,\n                NullValueHandling = NullValueHandling.Ignore\n            }\n        };\n\n        // Create MVC options\n        var mvcOptions = new MvcOptions();\n\n        // Create and apply the setup\n        var setup = new JsonSerializationMvcOptionsSetup(\n            Options.Create(formatterOptions)\n        );\n\n        // Configure MVC options with the formatters\n        setup.Configure(mvcOptions);\n\n        // Verify formatters were added\n        Console.WriteLine($\"Input formatters count: {mvcOptions.InputFormatters.Count}\");\n        Console.WriteLine($\"Output formatters count: {mvcOptions.OutputFormatters.Count}\");\n\n        // Check if our formatters are present\n        var hasInputFormatter = mvcOptions.InputFormatters.OfType<JsonSerializationInputFormatter>().Any();\n        var hasOutputFormatter = mvcOptions.OutputFormatters.OfType<JsonSerializationOutputFormatter>().Any();\n\n        Console.WriteLine($\"Has JsonSerializationInputFormatter: {hasInputFormatter}\");\n        Console.WriteLine($\"Has JsonSerializationOutputFormatter: {hasOutputFormatter}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "6f393410033776674eb5ff41",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WriteObject#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WriteObject",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass WriteObjectExample\n{\n    static void Main()\n    {\n        using var sw = new StringWriter();\n        using var jw = new JsonTextWriter(sw);\n\n        // Create a serializer for the WriteObject call\n        var serializer = JsonSerializer.Create();\n\n        jw.WriteStartObject();\n        jw.WritePropertyName(\"status\");\n        jw.WriteValue(\"active\");\n        jw.WritePropertyName(\"metadata\");\n        \n        // Call WriteObject extension to write a nested object\n        var metadataObject = new { version = \"1.0\", timestamp = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) };\n        jw.WriteObject(metadataObject, serializer);\n        \n        jw.WriteEndObject();\n\n        Console.WriteLine($\"Written nested object: {sw.ToString()}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "75045fc0b130167c9d7d5c72",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Options@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\nusing Microsoft.Extensions.Options;\n\nnamespace Examples;\n\nclass AddNewtonsoftJsonFormatterOptionsExample\n{\n    static void Main()\n    {\n        var services = new ServiceCollection();\n\n        // Register JSON formatter options with custom configuration\n        services.AddNewtonsoftJsonFormatterOptions(options =>\n        {\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n            options.Settings.ContractResolver = new CamelCasePropertyNamesContractResolver();\n            options.SynchronizeWithJsonConvert = true;\n        });\n\n        using var serviceProvider = services.BuildServiceProvider();\n        var formatterOptions = serviceProvider.GetRequiredService<IOptions<NewtonsoftJsonFormatterOptions>>().Value;\n        \n        Console.WriteLine(\"Newtonsoft.Json formatter options registered\");\n        Console.WriteLine($\"Formatting: {formatterOptions.Settings.Formatting}\");\n        Console.WriteLine($\"NullValueHandling: {formatterOptions.Settings.NullValueHandling}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "764bfa8f40457c9305c83022",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.TransientFaultExceptionConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.TransientFaultExceptionConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon.Reflection;\nusing Cuemon.Resilience;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\npublic class TransientFaultProgram\n{\n    public static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n        settings.Converters.Add(new TransientFaultExceptionConverter());\n        settings.Converters.AddExceptionConverter(includeStackTrace: false, includeData: false);\n\n        var signature = new MethodSignature(\"OrderService\", \"Load\", Array.Empty<string>(), Array.Empty<object>());\n        var evidence = new TransientFaultEvidence(3, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(50), signature);\n        var fault = new TransientFaultException(\"Could not load the order\", new TimeoutException(\"Connection timed out\"), evidence);\n        var json = JsonConvert.SerializeObject(fault, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "7884ccf1de98c57cc7939644",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#3",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 3,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\npublic class FailureConverterProgram\n{\n    public static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n        settings.Converters.AddFailureConverter();\n        var failure = new Cuemon.Diagnostics.Failure(new TimeoutException(\"Request timed out\"), Cuemon.Diagnostics.FaultSensitivityDetails.None);\n        var json = JsonConvert.SerializeObject(failure, settings);\n        Console.WriteLine($\"Serialized: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "7ba4d92ab52497e17b16a359",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcBuilderExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Text;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Options;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic sealed class Order\n{\n    [JsonProperty(\"display_name\")]\n    public string Name { get; set; }\n}\n\n[ApiController]\n[Route(\"orders\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<Order> Post([FromBody] Order order) => order;\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        var mvcBuilder = builder.Services.AddControllers();\n        mvcBuilder.AddNewtonsoftJsonFormattersOptions(options => options.Settings.Formatting = Formatting.None);\n        mvcBuilder.AddNewtonsoftJsonFormatters();\n        await using var app = builder.Build();\n        app.MapControllers();\n        var mvc = app.Services.GetRequiredService<IOptions<MvcOptions>>().Value;\n        if (!mvc.InputFormatters.OfType<JsonSerializationInputFormatter>().Any())\n        {\n            throw new InvalidOperationException(\"Newtonsoft.Json input formatter is missing.\");\n        }\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            using var content = new StringContent(\"{\\\"display_name\\\":\\\"Alice\\\"}\", Encoding.UTF8, \"application/json\");\n            using var response = await client.PostAsync(\"/orders\", content);\n            response.EnsureSuccessStatusCode();\n            var body = await response.Content.ReadAsStringAsync();\n            if ((string)JObject.Parse(body)[\"display_name\"] != \"Alice\" || body.Contains('\\n'))\n            {\n                throw new InvalidOperationException(\"The request was not bound and echoed as expected.\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "7c5bdd1a20df6363eae75ba6",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions#2",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Cuemon.Extensions.AspNetCore@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;\nusing Cuemon.AspNetCore.Diagnostics;\nusing Cuemon.Extensions.AspNetCore.Diagnostics;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Services.AddFaultDescriptorOptions(options => options.FaultDescriptor = PreferredFaultDescriptor.FaultDetails);\n        builder.Services.AddNewtonsoftJsonExceptionResponseFormatter();\n        await using var app = builder.Build();\n        app.UseFaultDescriptorExceptionHandler();\n        app.MapGet(\"/fail\", () => { throw new InvalidOperationException(\"Order failed\"); });\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            client.DefaultRequestHeaders.Accept.ParseAdd(\"application/json\");\n            using var response = await client.GetAsync(\"/fail\");\n            var body = await response.Content.ReadAsStringAsync();\n            if (response.StatusCode != HttpStatusCode.InternalServerError || (string)JObject.Parse(body)[\"error\"]?[\"code\"] != \"InternalServerError\")\n            {\n                throw new InvalidOperationException($\"Unexpected response: {response.StatusCode} {body}\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "7d39732eb11f0b1b76a149f3",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionDescriptorConverterOf#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionDescriptorConverterOf",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        settings.Converters.AddExceptionDescriptorConverterOf<ExceptionDescriptor>(\n            setup => setup.SensitivityDetails = FaultSensitivityDetails.None\n        );\n\n        // Create an exception descriptor with sensitive details\n        var exception = new InvalidOperationException(\"Database service unavailable\");\n        var descriptor = new ExceptionDescriptor(exception, \"DB_SERVICE_ERROR\", \"The database service is currently unavailable\");\n        \n        var json = JsonConvert.SerializeObject(new { fault = descriptor }, settings);\n        Console.WriteLine($\"Exception descriptor: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "7e03b78fae858c91dac48679",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddExceptionConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Register converter - exceptions serialize with full diagnostic context\n        settings.Converters.AddExceptionConverter(includeStackTrace: true, includeData: true);\n\n        try\n        {\n            throw new InvalidOperationException(\"Database connection failed\");\n        }\n        catch (Exception ex)\n        {\n            ex.Data[\"Operation\"] = \"LoadOrder\";\n            // Serialize the exception to JSON with complete diagnostic context\n            var json = JsonConvert.SerializeObject(new { error = ex }, settings);\n            Console.WriteLine($\"Exception serialized with full context: {json}\");\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "8075237d65ae0f1f3b0a35f9",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#2",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace MyApplication\n{\n    public class ExceptionConvertersProgram\n    {\n        public static void Main()\n        {\n            var settings = new JsonSerializerSettings();\n            \n            // Add exception converter with stack trace and data\n            settings.Converters.AddExceptionConverter(includeStackTrace: true, includeData: true);\n\n            // Add transient fault exception converter\n            settings.Converters.AddTransientFaultExceptionConverter();\n\n            var ex = new InvalidOperationException(\"Something went wrong\");\n            var json = JsonConvert.SerializeObject(ex, settings);\n            Console.WriteLine($\"Serialized: {json}\");\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "827d44a7eb360bd2ab981c2e",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions.Use#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions.Use",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Cuemon.Configuration;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass CustomSettings : JsonSerializerSettings, IParameterObject\n{\n    public CustomSettings()\n    {\n        Formatting = Formatting.Indented;\n        NullValueHandling = NullValueHandling.Ignore;\n    }\n}\n\nclass UseMethodExample\n{\n    static void Main()\n    {\n        var targetSettings = new JsonSerializerSettings();\n\n        // Use the Use<T> method to copy settings from CustomSettings to target\n        targetSettings.Use<CustomSettings>();\n\n        Console.WriteLine(JsonConvert.SerializeObject(new { name = \"Alice\", note = (string)null }, targetSettings));\n    }\n}"
+      }
+    },
+    {
+      "id": "87ad6e2eda79b8b44146d997",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Cuemon.AspNetCore.Diagnostics;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass HttpExceptionDescriptorConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add HTTP exception descriptor converter with custom sensitivity settings\n        settings.Converters.AddHttpExceptionDescriptorConverter(setup =>\n        {\n            setup.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data;\n        });\n\n        var descriptor = new HttpExceptionDescriptor(new InvalidOperationException(\"Order failed\"), message: \"The order could not be processed.\") { CorrelationId = \"request-123\" };\n        Console.WriteLine(JsonConvert.SerializeObject(descriptor, settings));\n    }\n}"
+      }
+    },
+    {
+      "id": "8b4a3d91d0d11a8f9f0dc1d0",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WritePropertyName#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonWriterExtensions.WritePropertyName",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\nclass WritePropertyNameExample\n{\n    static void Main()\n    {\n        using var sw = new StringWriter();\n        using var jw = new JsonTextWriter(sw);\n        var serializer = JsonSerializer.Create(new JsonSerializerSettings\n        {\n            ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() }\n        });\n\n        jw.WriteStartObject();\n        jw.WritePropertyName(\"DisplayName\", serializer, escape: true);\n        jw.WriteValue(\"value\");\n        jw.WriteEndObject();\n\n        Console.WriteLine($\"Property written: {sw.ToString()}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "9232ce476764b062d23ff6bc",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions.InvalidJsonDocument#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions.InvalidJsonDocument",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Cuemon;\n\nvar json = \"\"\"{ \"status\": \"ok\", \"code\": 200 }\"\"\";\nValidator.ThrowIf.InvalidJsonDocument(json, paramName: nameof(json));\nConsole.WriteLine(\"JSON is valid\");"
+      }
+    },
+    {
+      "id": "96689dc7f2f3710fb0ae2c08",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#3",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "fenceOrdinal": 3,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Cuemon.Diagnostics;\n\nnamespace MyApplication\n{\n    public class ExceptionHandlingProgram\n    {\n        public static void Main()\n        {\n            var options = new NewtonsoftJsonFormatterOptions();\n\n            // Configure for detailed exception information\n            options.SensitivityDetails = FaultSensitivityDetails.StackTrace \n                | FaultSensitivityDetails.Data;\n\n            var formatter = new NewtonsoftJsonFormatter(options);\n            var error = new InvalidOperationException(\"Order failed\");\n            error.Data[\"OrderId\"] = 42;\n            using var stream = formatter.Serialize(error, typeof(Exception));\n            using var reader = new System.IO.StreamReader(stream);\n            Console.WriteLine(reader.ReadToEnd());\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "9d4a9bf1f8e57595b8d4bf00",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddDataPairConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddDataPairConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Register the converter - DataPair collections serialize in compact JSON format\n        settings.Converters.AddDataPairConverter();\n\n        // Create diagnostic context using DataPair\n        var diagnosticContext = new List<DataPair>\n        {\n            new DataPair(\"UserId\", 12345, typeof(int)),\n            new DataPair(\"OperationId\", \"op-789\", typeof(string)),\n            new DataPair(\"ServiceVersion\", \"2.1.0\", typeof(string))\n        };\n\n        // Serialize each pair as an object in the context array\n        var json = JsonConvert.SerializeObject(new { context = diagnosticContext }, settings);\n        Console.WriteLine($\"Diagnostic context serialized: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "a09db19814d8cc4b1e2afd56",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcCoreBuilderExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.MvcCoreBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Text;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Options;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Linq;\n\nnamespace Examples;\n\npublic sealed class Order\n{\n    [JsonProperty(\"display_name\")]\n    public string Name { get; set; }\n}\n\n[ApiController]\n[Route(\"orders\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpPost]\n    public ActionResult<Order> Post([FromBody] Order order) => order;\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        var mvcBuilder = builder.Services.AddMvcCore();\n        mvcBuilder.AddNewtonsoftJsonFormattersOptions(options => options.Settings.Formatting = Formatting.None);\n        mvcBuilder.AddNewtonsoftJsonFormatters();\n        await using var app = builder.Build();\n        app.MapControllers();\n        var mvc = app.Services.GetRequiredService<IOptions<MvcOptions>>().Value;\n        if (!mvc.InputFormatters.OfType<JsonSerializationInputFormatter>().Any())\n        {\n            throw new InvalidOperationException(\"Newtonsoft.Json input formatter is missing.\");\n        }\n\n        await app.StartAsync();\n        try\n        {\n            using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n            using var content = new StringContent(\"{\\\"display_name\\\":\\\"Alice\\\"}\", Encoding.UTF8, \"application/json\");\n            using var response = await client.PostAsync(\"/orders\", content);\n            response.EnsureSuccessStatusCode();\n            var body = await response.Content.ReadAsStringAsync();\n            if ((string)JObject.Parse(body)[\"display_name\"] != \"Alice\" || body.Contains('\\n'))\n            {\n                throw new InvalidOperationException(\"The request was not bound and echoed as expected.\");\n            }\n            Console.WriteLine(body);\n        }\n        finally\n        {\n            await app.StopAsync();\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "a155302a79aec640f9ff7ca3",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.JsonSerializerSettingsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json;\nusing Cuemon.Configuration;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass CustomSettings : JsonSerializerSettings, IParameterObject\n{\n    public CustomSettings()\n    {\n        Formatting = Formatting.Indented;\n        NullValueHandling = NullValueHandling.Ignore;\n    }\n}\n\nclass JsonSerializerSettingsExtensionsExample\n{\n    static void Main()\n    {\n        var targetSettings = new JsonSerializerSettings();\n        \n        // Use the Use<T> method to copy settings from CustomSettings to target\n        targetSettings.Use<CustomSettings>();\n        \n        Console.WriteLine($\"Target settings formatting: {targetSettings.Formatting}\");\n        Console.WriteLine(JsonConvert.SerializeObject(new { name = \"Alice\", note = (string)null }, targetSettings));\n    }\n}"
+      }
+    },
+    {
+      "id": "ae27ff160a83d68f4e6d12df",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonFormatterOptions#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters.ServiceCollectionExtensions.AddNewtonsoftJsonFormatterOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Formatters;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Microsoft.Extensions.Options;\n\nnamespace Examples;\n\nclass AddNewtonsoftJsonFormatterOptionsMethodExample\n{\n    static void Main()\n    {\n        var services = new ServiceCollection();\n\n        // Register JSON formatter options with custom configuration\n        services.AddNewtonsoftJsonFormatterOptions(options =>\n        {\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n            options.Settings.ContractResolver = new CamelCasePropertyNamesContractResolver();\n            options.SynchronizeWithJsonConvert = true;\n        });\n\n        using var serviceProvider = services.BuildServiceProvider();\n        var configured = serviceProvider.GetRequiredService<IOptions<NewtonsoftJsonFormatterOptions>>().Value;\n        Console.WriteLine($\"Formatting: {configured.Settings.Formatting}; Null values: {configured.Settings.NullValueHandling}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "b0d34fb38c04927d467fcf86",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\npublic enum Status { Active, Inactive, Pending }\n\n[Flags]\npublic enum Permissions { Read = 1, Write = 2, Execute = 4 }\n\npublic class EnumConvertersProgram\n{\n    public static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n        \n        // Register enum and flags converters\n        var namingStrategy = new CamelCaseNamingStrategy();\n        settings.Converters.AddStringFlagsEnumConverter(namingStrategy);\n        settings.Converters.AddStringEnumConverter();\n        \n        // Register exception descriptor converter for structured error handling\n        settings.Converters.AddExceptionDescriptorConverterOf<ExceptionDescriptor>(\n            setup => setup.SensitivityDetails = FaultSensitivityDetails.StackTrace | FaultSensitivityDetails.Data\n        );\n\n        // Serialize data with enum and flags values\n        var status = Status.Active;\n        var permissions = Permissions.Read | Permissions.Write;\n        var data = new { status, permissions };\n        \n        // Output shows enums as readable strings and flags as arrays\n        var json = JsonConvert.SerializeObject(data, settings);\n        Console.WriteLine($\"Serialized: {json}\");\n        // Output: {\"status\":\"Active\",\"permissions\":[\"read\",\"write\"]}\n    }\n}"
+      }
+    },
+    {
+      "id": "b2cffdedd622ac352f4bb7c7",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.StringFlagsEnumConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.StringFlagsEnumConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\nusing System;\n\nnamespace MyApplication\n{\n    [Flags]\n    public enum FilePermissions\n    {\n        None = 0,\n        Read = 1,\n        Write = 2,\n        Execute = 4,\n        Delete = 8\n    }\n\n    public class FileAccessConfig\n    {\n        public string FileName { get; set; }\n        public FilePermissions Permissions { get; set; }\n    }\n\n    public class FlagsEnumProgram\n    {\n        public static void Main()\n        {\n            // Create settings with StringFlagsEnumConverter\n            var settings = new JsonSerializerSettings();\n            settings.Converters.Add(new StringFlagsEnumConverter(new CamelCaseNamingStrategy()));\n\n            // Serialize multiple flags combined\n            var config = new FileAccessConfig\n            {\n                FileName = \"document.txt\",\n                Permissions = FilePermissions.Read | FilePermissions.Write | FilePermissions.Delete\n            };\n\n            var json = JsonConvert.SerializeObject(config, settings);\n            Console.WriteLine(\"Serialized with Flags as Array:\");\n            Console.WriteLine(json);\n            Console.WriteLine();\n\n            // Serialize single flag\n            var readOnly = new FileAccessConfig\n            {\n                FileName = \"readonly.txt\",\n                Permissions = FilePermissions.Read\n            };\n\n            var jsonSingle = JsonConvert.SerializeObject(readOnly, settings);\n            Console.WriteLine(\"Serialized with Single Flag:\");\n            Console.WriteLine(jsonSingle);\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "bb7dbea216e1e0b79eec4743",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractArrayValues#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractArrayValues",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Codebelt.Extensions.Newtonsoft.Json;\n\nnamespace Examples;\n\nclass ExtractArrayValuesExample\n{\n    static void Main()\n    {\n        var json = \"\"\"\n            {\n              \"users\": [\n                { \"id\": 1, \"name\": \"Alice\" },\n                { \"id\": 2, \"name\": \"Bob\" }\n              ],\n              \"tags\": [\"admin\", \"user\"]\n            }\n            \"\"\";\n\n        var results = JData.ReadAll(json);\n        var flat = results.Flatten().ToList();\n\n        // Call ExtractArrayValues to group and process array elements\n        flat.ExtractArrayValues(\"users,tags\", extracted =>\n        {\n            var userCount = extracted[\"users\"].Count();\n            var tagCount = extracted[\"tags\"].Count();\n            Console.WriteLine($\"Grouped arrays: found {userCount} users and {tagCount} tags\");\n        });\n    }\n}"
+      }
+    },
+    {
+      "id": "bcda07e98b575025b0590391",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#3",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 3,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Primitives@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Microsoft.Extensions.Primitives;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass StringValuesConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add StringValues converter for serializing HTTP header collections\n        settings.Converters.AddStringValuesConverter();\n\n        var headerValues = new StringValues(new[] { \"application/json\", \"text/plain\" });\n\n        var json = JsonConvert.SerializeObject(headerValues, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "be7f720c37d59e9ee722fae2",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.DynamicContractResolver#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.DynamicContractResolver",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.Reflection;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\nusing Newtonsoft.Json.Serialization;\n\nnamespace Examples;\n\npublic class DynamicResolverExample\n{\n    static void Main()\n    {\n        // Create a handler that marks all properties as required\n        void RequiredPropertyHandler(PropertyInfo info, JsonProperty property)\n        {\n            if (info != null && property != null)\n            {\n                property.Required = Required.Always;\n            }\n        }\n\n        // Create a handler that skips properties with a certain name\n        void SkipPropertyHandler(PropertyInfo info, JsonProperty property)\n        {\n            if (info?.Name == \"Secret\")\n            {\n                property.Ignored = true;\n            }\n        }\n\n        // Create a dynamic contract resolver with custom handlers\n        var resolver = DynamicContractResolver.Create<DefaultContractResolver>(\n            RequiredPropertyHandler,\n            SkipPropertyHandler\n        );\n\n        var settings = new JsonSerializerSettings { ContractResolver = resolver };\n\n        var data = new { Name = \"Alice\", Secret = \"hidden\", Age = 30 };\n        var json = JsonConvert.SerializeObject(data, settings);\n        \n        Console.WriteLine(\"Serialized with dynamic contract resolver:\");\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "c5a16e3b8bd416324b97fd25",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#2",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing System.Collections.Generic;\nusing System.Net.Http.Headers;\n\nnamespace MyApplication\n{\n    public class MediaTypeProgram\n    {\n        public static void Main()\n        {\n            var options = new NewtonsoftJsonFormatterOptions();\n\n            // Default media types are application/json, text/json, and application/problem+json\n            // Customize if needed\n            options.SupportedMediaTypes = new List<MediaTypeHeaderValue>\n            {\n                new MediaTypeHeaderValue(\"application/json\"),\n                new MediaTypeHeaderValue(\"application/vnd.api+json\"),\n                new MediaTypeHeaderValue(\"text/json\")\n            };\n\n            var formatter = new NewtonsoftJsonFormatter(options);\n            Console.WriteLine($\"Configured {options.SupportedMediaTypes.Count} media types\");\n\n            foreach (var mediaType in options.SupportedMediaTypes)\n            {\n                Console.WriteLine($\"  - {mediaType.MediaType}\");\n            }\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "c957c25cd94c1ccb8f224037",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractObjectValues#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractObjectValues",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Codebelt.Extensions.Newtonsoft.Json;\n\nnamespace Examples;\n\nclass ExtractObjectValuesExample\n{\n    static void Main()\n    {\n        var json = \"\"\"\n            { \"people\": [\n              { \"name\": \"Alice\", \"age\": 30 },\n              { \"name\": \"Bob\", \"age\": 25 }\n            ] }\n            \"\"\";\n\n        var results = JData.ReadAll(json);\n        var flat = results.Flatten().ToList();\n\n        // Call ExtractObjectValues to group and process properties\n        flat.ExtractObjectValues(\"people.name,people.age\", extracted =>\n        {\n            var name = extracted[\"name\"].Value;\n            var age = extracted[\"age\"].Value;\n            Console.WriteLine($\"Extracted person: {name}, age {age}\");\n        });\n    }\n}"
+      }
+    },
+    {
+      "id": "cb5d628ef249611cd49497fd",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddFailureConverter#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddFailureConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Cuemon.IO@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Cuemon.Diagnostics;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        settings.Converters.AddFailureConverter();\n        var failure = new Failure(new InvalidOperationException(\"Email is invalid\"), FaultSensitivityDetails.None);\n        var json = JsonConvert.SerializeObject(failure, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "d4e37f04f3d501e83df225c6",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JData#3",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JData",
+      "fenceOrdinal": 3,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\nusing System;\nusing System.IO;\nusing System.Linq;\n\nnamespace MyApplication\n{\n    public class JDataReaderProgram\n    {\n        public static void Main()\n        {\n            var json = @\"[1, 2, 3, 4, 5]\";\n\n            using (var sr = new StringReader(json))\n            {\n                using (var reader = new JsonTextReader(sr))\n                {\n                    var results = JData.ReadAll(reader).ToList();\n\n                    Console.WriteLine($\"Array contains {results.Count} elements\");\n                    foreach (var result in results)\n                    {\n                        Console.WriteLine($\"Value: {result.Value}, Type: {result.Type?.Name}\");\n                    }\n                }\n            }\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "d94587afa5e093ef2478c267",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions.ApplyToDefaultSettings#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions.ApplyToDefaultSettings",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass Program\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings\n        {\n            DateFormatString = \"yyyy-MM-dd\",\n            DefaultValueHandling = DefaultValueHandling.Ignore\n        };\n\n        settings.ApplyToDefaultSettings();\n        var value = new { date = new DateTime(2026, 1, 2), count = 0 };\n        Console.WriteLine(JsonConvert.SerializeObject(value));\n    }\n}"
+      }
+    },
+    {
+      "id": "dba3e26576f8730bec7e9e6b",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.JsonSerializerSettingsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass JsonSerializerSettingsExtensionsExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings\n        {\n            NullValueHandling = NullValueHandling.Ignore,\n            Formatting = Formatting.Indented\n        };\n\n        settings.ApplyToDefaultSettings();\n        Console.WriteLine(\"Custom settings applied to defaults\");\n\n        var obj = new { name = \"Test\", value = (string)null };\n        var json = JsonConvert.SerializeObject(obj);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "e0324738e7d1630928170cf4",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#4",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 4,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing Codebelt.Extensions.Newtonsoft.Json.Converters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\npublic class DataPairConverterProgram\n{\n    public static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n        settings.Converters.AddDataPairConverter();\n\n        var diagnosticData = new Cuemon.DataPair<int>(\"UserId\", 12345);\n\n        var json = JsonConvert.SerializeObject(diagnosticData, settings);\n        Console.WriteLine($\"Serialized: {json}\");\n    }\n}"
+      }
+    },
+    {
+      "id": "ede70c4ecf0ccd7052fcbef2",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions#4",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatterOptions",
+      "fenceOrdinal": 4,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Newtonsoft.Json;\n\nnamespace MyApplication\n{\n    public class JsonConvertSyncProgram\n    {\n        public static void Main()\n        {\n            var options = new NewtonsoftJsonFormatterOptions();\n\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n\n            // Enable synchronization with JsonConvert.DefaultSettings\n            options.SynchronizeWithJsonConvert = true;\n\n            var formatter = new NewtonsoftJsonFormatter(options);\n\n            // Now JsonConvert.SerializeObject will use the configured settings\n            var testObject = new { test = \"value\", nullable = (string)null };\n            var json = JsonConvert.SerializeObject(testObject);\n            Console.WriteLine(json);\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "ef485816a8bba6341b1d596a",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringValuesConverter#1",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions.AddStringValuesConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Microsoft.Extensions.Primitives@10.0.15",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Microsoft.Extensions.Primitives;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass AddStringValuesConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add StringValues converter for serializing HTTP header collections\n        settings.Converters.AddStringValuesConverter();\n\n        var headerValues = new StringValues(new[] { \"application/json\", \"text/plain\" });\n\n        var json = JsonConvert.SerializeObject(headerValues, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    },
+    {
+      "id": "f24f08e49b512f01e417c75f",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions.ResolveNamingStrategyOrDefault#1",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Serialization.ContractResolverExtensions.ResolveNamingStrategyOrDefault",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Codebelt.Extensions.Newtonsoft.Json.Serialization;\nusing Newtonsoft.Json.Serialization;\n\nvar resolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() };\nvar strategy = resolver.ResolveNamingStrategyOrDefault();\nvar result = strategy.GetPropertyName(\"FirstName\", false);\n\nConsole.WriteLine($\"FirstName becomes: {result}\");"
+      }
+    },
+    {
+      "id": "fcef393071473dfd9b3b38bc",
+      "exampleId": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter#3",
+      "uid": "Codebelt.Extensions.Newtonsoft.Json.Formatters.NewtonsoftJsonFormatter",
+      "fenceOrdinal": 3,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing Codebelt.Extensions.Newtonsoft.Json.Formatters;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\npublic class SyncProgram\n{\n    public static void Main()\n    {\n        var formatter = new NewtonsoftJsonFormatter(options =>\n        {\n            options.SynchronizeWithJsonConvert = true;\n            options.Settings.Formatting = Formatting.Indented;\n            options.Settings.NullValueHandling = NullValueHandling.Ignore;\n        });\n\n        // Compare the formatter output with JsonConvert using the synchronized settings\n        var data = new { name = \"test\", value = (string)null };\n        \n        using (var stream = formatter.Serialize(data, data.GetType()))\n        {\n            var jsonString = Encoding.UTF8.GetString(((MemoryStream)stream).ToArray());\n            Console.WriteLine(jsonString);\n        }\n        Console.WriteLine(JsonConvert.SerializeObject(data));\n    }\n}"
+      }
+    },
+    {
+      "id": "fda5d4553412b13a9a0d904f",
+      "exampleId": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions#2",
+      "uid": "Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters.JsonConverterCollectionExtensions",
+      "fenceOrdinal": 2,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.AspNetCore.Newtonsoft.Json@11.0.0",
+          "Newtonsoft.Json@13.0.4"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.AspNetCore.Newtonsoft.Json.Converters;\nusing Microsoft.AspNetCore.Mvc;\nusing Newtonsoft.Json;\n\nnamespace Examples;\n\nclass ProblemDetailsConverterExample\n{\n    static void Main()\n    {\n        var settings = new JsonSerializerSettings();\n\n        // Add problem details converter for RFC 7807 responses\n        settings.Converters.AddProblemDetailsConverter();\n\n        var problemDetails = new ProblemDetails\n        {\n            Type = \"https://example.com/errors/validation-failed\",\n            Title = \"One or more validation errors occurred.\",\n            Status = 422,\n            Detail = \"The request body contains invalid data.\"\n        };\n\n        var json = JsonConvert.SerializeObject(problemDetails, settings);\n        Console.WriteLine(json);\n    }\n}"
+      }
+    }
+  ]
+}
