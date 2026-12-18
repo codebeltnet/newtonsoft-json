@@ -41,6 +41,10 @@ class ValidatorExtensionsExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="21885126efeef057beff3ae8"><a href="~/run-actions/21885126efeef057beff3ae8/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/21885126efeef057beff3ae8/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.ValidatorExtensions.InvalidJsonDocument
 example:
@@ -56,6 +60,10 @@ using Codebelt.Extensions.Newtonsoft.Json;
 using Cuemon;
 
 var json = """{ "status": "ok", "code": 200 }""";
-Validator.ThrowIf.InvalidJsonDocument(json, nameof(json));
+Validator.ThrowIf.InvalidJsonDocument(json, paramName: nameof(json));
 Console.WriteLine("JSON is valid");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="9232ce476764b062d23ff6bc"><a href="~/run-actions/9232ce476764b062d23ff6bc/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/9232ce476764b062d23ff6bc/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

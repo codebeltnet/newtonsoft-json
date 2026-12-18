@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-ASP.NET Core's dependency injection system calls `IConfigureOptions<MvcOptions>` implementations during MVC setup to register formatters and configure behavior, but manually creating and registering these setup classes is verbose and error-prone. The `JsonSerializationMvcOptionsSetup` class encapsulates the work of registering both input and output formatters with consistent Newtonsoft.Json configuration, and when registered via extension methods like `AddMvc()`, it seamlessly integrates formatters into the standard MVC pipeline without requiring developers to handle setup details. This example demonstrates direct instantiation and usage of this `IConfigureOptions<MvcOptions>` implementation:
+`JsonSerializationMvcOptionsSetup` inserts the Newtonsoft.Json input and output formatters into MVC options. Applications normally register it through `AddNewtonsoftJsonFormatters`; this example applies the setup directly to inspect the resulting options:
 
 ```csharp
 using System;
@@ -55,5 +55,9 @@ class JsonSerializationMvcOptionsSetupExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6efc2eef78dc85e66e17327b"><a href="~/run-actions/6efc2eef78dc85e66e17327b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6efc2eef78dc85e66e17327b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The setup automatically inserts both `JsonSerializationInputFormatter` and `JsonSerializationOutputFormatter` at the beginning of the MVC formatters collection, ensuring Newtonsoft.Json is the primary JSON handler for your application.

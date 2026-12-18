@@ -4,7 +4,7 @@ example:
 - *content
 ---
 
-Exception details in API responses often need to include stack traces for debugging or be scrubbed for security, while exception serialization must capture inner exceptions and custom data for complete diagnostics. Without specialized handling, exceptions serialize to verbose, implementation-specific output unsuitable for external clients or comprehensive logging. The `ExceptionConverter` class solves this by providing configurable serialization of exception graphs—including nested inner exceptions, stack traces, and data dictionaries—enabling applications to control which exception details appear in different contexts (internal diagnostics versus client responses). This example demonstrates how to use the `ExceptionConverter` to serialize and deserialize exceptions with configurable detail levels:
+`ExceptionConverter` serializes exceptions with configurable stack trace and data inclusion. This example constructs a converter and serializes an exception with an inner exception:
 
 ```csharp
 using System;
@@ -37,5 +37,9 @@ class Program
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="444f67ff0e3fd9ad1bc299bb"><a href="~/run-actions/444f67ff0e3fd9ad1bc299bb/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/444f67ff0e3fd9ad1bc299bb/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The converter produces JSON output that captures the exception type, message, and optionally the stack trace and data dictionary.

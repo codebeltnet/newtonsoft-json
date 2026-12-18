@@ -41,7 +41,7 @@ class JDataResultExtensionsExample
         }
         
         // Demonstrate ExtractObjectValues to extract specific properties from objects
-        flat.ExtractObjectValues("id,name,age", extracted =>
+        flat.ExtractObjectValues("users.id,users.name,users.age", extracted =>
         {
             var id = extracted["id"].Value;
             var name = extracted["name"].Value;
@@ -59,6 +59,10 @@ class JDataResultExtensionsExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="63eccc8a33e6b30a3c94143a"><a href="~/run-actions/63eccc8a33e6b30a3c94143a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/63eccc8a33e6b30a3c94143a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.Flatten
@@ -102,13 +106,17 @@ class FlattenExample
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="3d76de013556adb749a7c4ff"><a href="~/run-actions/3d76de013556adb749a7c4ff/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/3d76de013556adb749a7c4ff/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractObjectValues
 example:
 - *content
 ---
 
-Working with JSON arrays of objects often requires extracting specific properties from each object to build dictionaries or maps for processing. Manually iterating arrays, finding matching properties, and organizing them into lookup structures is error-prone and verbose, especially when dealing with variable numbers of objects and deeply nested property structures. The `ExtractObjectValues` extension method simplifies this pattern by accepting a comma-delimited list of property paths and invoking a callback for each object with a dictionary of extracted properties, enabling clean batch processing of JSON arrays without manual iteration or filtering. This is particularly useful for ETL pipelines, data transformation scripts, and APIs that need to extract columns from semi-structured JSON where the source structure may vary. This example demonstrates parsing a JSON array of person objects, flattening to access all properties, then using the extension method to extract name and age fields and transform each person into application objects:
+`ExtractObjectValues` matches comma-delimited paths in the supplied sequence and invokes the callback when it has collected the requested number of matches. The input order therefore matters; supply a sequence whose matching properties occur together. This example flattens a `people` array and prints each person's name and age:
 
 ```csharp
 using System;
@@ -123,17 +131,17 @@ class ExtractObjectValuesExample
     static void Main()
     {
         var json = """
-            [
+            { "people": [
               { "name": "Alice", "age": 30 },
               { "name": "Bob", "age": 25 }
-            ]
+            ] }
             """;
 
         var results = JData.ReadAll(json);
         var flat = results.Flatten().ToList();
 
         // Call ExtractObjectValues to group and process properties
-        flat.ExtractObjectValues("name,age", extracted =>
+        flat.ExtractObjectValues("people.name,people.age", extracted =>
         {
             var name = extracted["name"].Value;
             var age = extracted["age"].Value;
@@ -142,6 +150,10 @@ class ExtractObjectValuesExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c957c25cd94c1ccb8f224037"><a href="~/run-actions/c957c25cd94c1ccb8f224037/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c957c25cd94c1ccb8f224037/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 ---
 uid: Codebelt.Extensions.Newtonsoft.Json.JDataResultExtensions.ExtractArrayValues
@@ -186,3 +198,7 @@ class ExtractArrayValuesExample
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="bb7dbea216e1e0b79eec4743"><a href="~/run-actions/bb7dbea216e1e0b79eec4743/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/bb7dbea216e1e0b79eec4743/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

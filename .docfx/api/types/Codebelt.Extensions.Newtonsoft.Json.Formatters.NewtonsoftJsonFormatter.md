@@ -56,6 +56,10 @@ public class BasicFormatterProgram
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="244a8aaa8247c98df4e95d8b"><a href="~/run-actions/244a8aaa8247c98df4e95d8b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/244a8aaa8247c98df4e95d8b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Custom Configuration
 
 Many applications need fine-grained control over formatting, null value handling, naming conventions, and custom converters for domain types (enums, flags, exceptions, etc.). Configuring each formatter instance from scratch is tedious and duplicates configuration logic across the codebase. The `NewtonsoftJsonFormatter` accepts a configuration delegate that customizes `JsonSerializerSettings` before formatters are created, enabling centralized configuration that can be unit-tested and easily reused. This example demonstrates configuring indented output, null handling, camelCase property names, and custom flag enum serialization:
@@ -114,6 +118,10 @@ public class CustomConfigProgram
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2a45ac9bebaf6730829def3a"><a href="~/run-actions/2a45ac9bebaf6730829def3a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2a45ac9bebaf6730829def3a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 ### Synchronizing with JsonConvert
 
 The `JsonConvert.DefaultSettings` property allows setting global serialization behavior for ad-hoc JSON operations throughout an application, but it often conflicts with application-specific formatter settings and makes testing difficult. The `SynchronizeWithJsonConvert` option on `NewtonsoftJsonFormatterOptions` bridges this gap by registering the formatter's settings as the global default, ensuring consistent behavior between formatter instances and static `JsonConvert` calls without duplicating configuration. This example demonstrates synchronizing formatter settings with the global `JsonConvert.DefaultSettings`:
@@ -138,7 +146,7 @@ public class SyncProgram
             options.Settings.NullValueHandling = NullValueHandling.Ignore;
         });
 
-        // When SynchronizeWithJsonConvert is true, JsonConvert.SerializeObject will use the configured settings
+        // Compare the formatter output with JsonConvert using the synchronized settings
         var data = new { name = "test", value = (string)null };
         
         using (var stream = formatter.Serialize(data, data.GetType()))
@@ -146,8 +154,13 @@ public class SyncProgram
             var jsonString = Encoding.UTF8.GetString(((MemoryStream)stream).ToArray());
             Console.WriteLine(jsonString);
         }
+        Console.WriteLine(JsonConvert.SerializeObject(data));
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="fcef393071473dfd9b3b38bc"><a href="~/run-actions/fcef393071473dfd9b3b38bc/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/fcef393071473dfd9b3b38bc/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 The `NewtonsoftJsonFormatter` automatically refreshes converter dependencies based on sensitivity settings and can optionally synchronize with global `JsonConvert` settings. It inherits from `StreamFormatter<NewtonsoftJsonFormatterOptions>` and provides both parameterless and configuration-based constructors for flexible initialization.
