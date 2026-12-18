@@ -9,30 +9,30 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 
 ## [11.0.1] - 2026-12-18
 
-This is a patch release that updates package dependencies, repairs DocFX API examples and adds runnable run actions, migrates the documentation image build to the shared framework-view builder, and adopts the shared verification, release and assurance workflows.
+This is a patch release with fixes only for package consumers: it updates package dependencies and moves the documentation image to the shared framework-view builder, while its additions are repository tooling for DocFX run actions and split CI and release workflows that do not change any public API.
 
 ### Added
 
-- Added runnable `csrun` run actions for 58 DocFX examples through `.docfx/BuildRunActions.ps1`, `.docfx/run-actions.manifest.json`, `.docfx/run-actions.settings.json` and `.docfx/templates/modern/public`, verified by `.docfx/TestRunActions.ps1`,
-- Added local DocFX framework-view image and browser regression checks in `.docfx/TestDocfxImage.ps1` and `.docfx/TestFrameworkSearch.ps1`,
-- Added GitHub Actions workflows for shared verification (`verify.yml`), pull requests (`pr.yml`), prereleases (`prerelease.yml`), releases (`release.yml`), deployment (`deploy.yml`) and release assurance (`assurance.yml`), plus the DocFX completion policy scripts in `.github/scripts`.
+- Added runnable `csrun` run actions for 58 DocFX examples through `.docfx/BuildRunActions.ps1`, `.docfx/run-actions.manifest.json`, `.docfx/run-actions.settings.json` and `.docfx/templates/modern/public`, with tests in `.docfx/TestRunActions.ps1`,
+- Added DocFX framework-view image checks in `.docfx/TestDocfxImage.ps1`, including a browser layout test, and search-index checks in `.docfx/TestFrameworkSearch.ps1`,
+- Added GitHub Actions workflows `verify.yml`, `pr.yml`, `prerelease.yml`, `release.yml`, `deploy.yml` and `assurance.yml` for shared verification, pull requests, prereleases, releases, deployment and release assurance, with NuGet publication from `vX.Y.Z` tags through Trusted Publishing in the protected `nuget-org` environment,
+- Added `.github/scripts/resolve-docfx-completion.sh` and `.github/scripts/test-docfx-completion.sh` for resolving and testing DocFX completion.
 
 ### Changed
 
-- Updated `Codebelt.Coverlet.MTP` (11.0.0 to 11.1.0), `Codebelt.Extensions.Xunit` and `Codebelt.Extensions.Xunit.App` (13.0.0 to 13.0.1), the eight `Cuemon.*` packages (11.0.0 to 11.0.1), `Microsoft.AspNetCore.Mvc.NewtonsoftJson` (10.0.15 to 10.0.16 for .NET 10 and 11.0.0 to 11.0.1 for .NET 11), `Microsoft.NET.Test.Sdk` (18.12.0 to 18.13.0), `SonarAnalyzer.CSharp` (10.36.0.15337 to 10.38.0.16364), `xunit.runner.visualstudio` (4.0.1 to 4.0.2), and `xunit.v3` and `xunit.v3.runner.console` (4.0.3 to 4.0.4),
-- Migrated `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to the shared `codebeltnet/docfx:2` framework-view builder with net11.0, net10.0 and netstandard2.0 views,
-- Changed NuGet publication to Trusted Publishing from `vX.Y.Z` tags through the protected `nuget-org` environment,
-- Updated `service-update.yml`, `trigger-downstream.yml` and `scorecard.yml` to `ubuntu-26.04`, kebab-case dispatch inputs with legacy payload keys, and a release assurance check before dispatch,
-- Updated `.github/CONTRIBUTING.md`, `AGENTS.md` and the `README.md` status badge to match the new workflows.
+- Changed `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to build the documentation image with the shared `codebeltnet/docfx:2` builder, which renders net11.0, net10.0 and netstandard2.0 views, and to include the run-action template and assets,
+- Changed 24 DocFX type overwrite pages under `.docfx/api/types` to link each C# example to its run action,
+- Changed `Directory.Packages.props` to upgrade Codebelt.Coverlet.MTP from 11.0.0 to 11.1.0, Codebelt.Extensions.Xunit and Codebelt.Extensions.Xunit.App from 13.0.0 to 13.0.1, the eight Cuemon packages from 11.0.0 to 11.0.1, Microsoft.AspNetCore.Mvc.NewtonsoftJson from 10.0.15 to 10.0.16 for net10.0 and from 11.0.0 to 11.0.1 for net11.0, Microsoft.NET.Test.Sdk from 18.12.0 to 18.13.0, SonarAnalyzer.CSharp from 10.36.0.15337 to 10.38.0.16364, xunit.runner.visualstudio from 4.0.1 to 4.0.2, and xunit.v3 and xunit.v3.runner.console from 4.0.3 to 4.0.4,
+- Changed the `service-update.yml` and `trigger-downstream.yml` workflows to use kebab-case inputs, run only on `main` and run on `ubuntu-26.04`, with dispatch sending the legacy keys beside the canonical ones during migration,
+- Changed `.github/scripts/bump-nuget.py` to reject service updates that do not name a stable MAJOR.MINOR.PATCH version,
+- Changed the `scorecard.yml` workflow to pin the scorecard action to v2.6.0 and run on `ubuntu-26.04` with least-privilege permissions,
+- Changed the package release notes of four packages to record the 11.0.1 dependency upgrades,
+- Changed `.github/CONTRIBUTING.md`, `AGENTS.md` and the README badge to describe the split workflows, the release flow and the DocFX run-action rules.
 
 ### Removed
 
-- Removed `.github/workflows/ci-pipeline.yml`, replaced by the split workflows,
-- Removed `.docfx/Dockerfile.docfx` and `.docfx/nginx.conf`, replaced by the shared framework-view builder.
-
-### Fixed
-
-- Fixed DocFX API examples under `.docfx/api/types` so that they run as published and show the resulting JSON or HTTP response.
+- Removed `.github/workflows/ci-pipeline.yml`, replaced by the split verification and release workflows,
+- Removed `.docfx/Dockerfile.docfx` and `.docfx/nginx.conf`, replaced by the shared DocFX builder image.
 
 ## [11.0.0] - 2026-11-12
 
