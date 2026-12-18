@@ -75,20 +75,16 @@ jobs:
   pr_quality_gate:
     if: ${{ always() }}
     name: PR quality gate
-    needs: [verification, docfx_validation]
+    # DocFX validation reports its own check and never decides whether software can merge.
+    needs: [verification]
     runs-on: ubuntu-26.04
     steps:
       - name: Evaluate PR proof
         shell: bash
         env:
           VERIFICATION_RESULT: ${{ needs.verification.result }}
-          DOCFX_VALIDATION_RESULT: ${{ needs.docfx_validation.result }}
         run: |
           if [[ "$VERIFICATION_RESULT" != "success" ]]; then
             echo "::error::PR verification finished with '$VERIFICATION_RESULT'."
-            exit 1
-          fi
-          if [[ "$DOCFX_VALIDATION_RESULT" != "success" ]]; then
-            echo "::error::DocFX run-actions validation finished with '$DOCFX_VALIDATION_RESULT'."
             exit 1
           fi
