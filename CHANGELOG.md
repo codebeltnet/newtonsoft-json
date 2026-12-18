@@ -7,9 +7,32 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 > [!NOTE]
 > Changelog entries prior to version 8.4.0 was migrated from previous versions of Cuemon.Extensions.Newtonsoft.Json, Cuemon.Extensions.AspNetCore.Newtonsoft.Json and Cuemon.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json.
 
-## [11.0.1] - 2026-12-14
+## [11.0.1] - 2026-12-18
 
-This is a service update that focuses on package dependencies.
+This is a patch release that updates package dependencies, repairs DocFX API examples and adds runnable run actions, migrates the documentation image build to the shared framework-view builder, and adopts the shared verification, release and assurance workflows.
+
+### Added
+
+- Added runnable `csrun` run actions for 58 DocFX examples through `.docfx/BuildRunActions.ps1`, `.docfx/run-actions.manifest.json`, `.docfx/run-actions.settings.json` and `.docfx/templates/modern/public`, verified by `.docfx/TestRunActions.ps1`,
+- Added local DocFX framework-view image and browser regression checks in `.docfx/TestDocfxImage.ps1` and `.docfx/TestFrameworkSearch.ps1`,
+- Added GitHub Actions workflows for shared verification (`verify.yml`), pull requests (`pr.yml`), prereleases (`prerelease.yml`), releases (`release.yml`), deployment (`deploy.yml`) and release assurance (`assurance.yml`), plus the DocFX completion policy scripts in `.github/scripts`.
+
+### Changed
+
+- Updated `Codebelt.Coverlet.MTP` (11.0.0 to 11.1.0), `Codebelt.Extensions.Xunit` and `Codebelt.Extensions.Xunit.App` (13.0.0 to 13.0.1), the eight `Cuemon.*` packages (11.0.0 to 11.0.1), `Microsoft.AspNetCore.Mvc.NewtonsoftJson` (10.0.15 to 10.0.16 for .NET 10 and 11.0.0 to 11.0.1 for .NET 11), `Microsoft.NET.Test.Sdk` (18.12.0 to 18.13.0), `SonarAnalyzer.CSharp` (10.36.0.15337 to 10.38.0.16364), `xunit.runner.visualstudio` (4.0.1 to 4.0.2), and `xunit.v3` and `xunit.v3.runner.console` (4.0.3 to 4.0.4),
+- Migrated `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to the shared `codebeltnet/docfx:2` framework-view builder with net11.0, net10.0 and netstandard2.0 views,
+- Changed NuGet publication to Trusted Publishing from `vX.Y.Z` tags through the protected `nuget-org` environment,
+- Updated `service-update.yml`, `trigger-downstream.yml` and `scorecard.yml` to `ubuntu-26.04`, kebab-case dispatch inputs with legacy payload keys, and a release assurance check before dispatch,
+- Updated `.github/CONTRIBUTING.md`, `AGENTS.md` and the `README.md` status badge to match the new workflows.
+
+### Removed
+
+- Removed `.github/workflows/ci-pipeline.yml`, replaced by the split workflows,
+- Removed `.docfx/Dockerfile.docfx` and `.docfx/nginx.conf`, replaced by the shared framework-view builder.
+
+### Fixed
+
+- Fixed DocFX API examples under `.docfx/api/types` so that they run as published and show the resulting JSON or HTTP response.
 
 ## [11.0.0] - 2026-11-12
 
@@ -417,6 +440,7 @@ This major release is first and foremost focused on ironing out any wrinkles tha
 - JsonReaderResultExtensions class from the Codebelt.Extensions.Newtonsoft.Json namespace
 - JsonReaderParser class from the Codebelt.Extensions.Newtonsoft.Json namespace
 
+[11.0.1]: https://github.com/codebeltnet/newtonsoft-json/compare/v11.0.0...v11.0.1
 [11.0.0]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.9...v11.0.0
 [10.1.9]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.8...v10.1.9
 [10.1.8]: https://github.com/codebeltnet/newtonsoft-json/compare/v10.1.7...v10.1.8
